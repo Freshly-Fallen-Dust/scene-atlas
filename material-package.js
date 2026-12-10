@@ -9,7 +9,19 @@ function atlasBuiltIn(input){
     throw Error('请检查材质名称、说明和参数。');
   return {format:'scene-atlas-material',version:2,template:key,title,description,parameters};
 }
+function checkPresetFormat(input){
+  if(!input||typeof input!=='object'||Array.isArray(input))
+    throw Error('预设 JSON 的最外层必须是对象。');
+  if(typeof input.format!=='string'||!input.format.trim())
+    throw Error('缺少预设格式标识 format。请选择场景图鉴导出的预设 JSON 或独立材质包。');
+  if(!['scene-atlas-preset','scene-atlas-material'].includes(input.format))
+    throw Error('不支持的预设格式。请选择场景或材质预设 JSON。');
+  const scene=input.format==='scene-atlas-preset';
+  if(scene?input.version!==1:![1,2].includes(input.version))
+    throw Error(scene?'场景预设须使用数字版本 1。':'材质预设须使用数字版本 1 或 2。');
+}
 export function validateSubmission(input){
+  checkPresetFormat(input);
   if(input?.format==='scene-atlas-material'&&(input.version===1||(input.version===2&&input.template!==undefined)))return atlasBuiltIn(input);
   if(input?.format!=='scene-atlas-material')return validatePreset(input);
   const title=typeof input.title==='string'?input.title.trim():'';
