@@ -1,13 +1,18 @@
 function atlasBuiltIn(input){
   const key=input.template??(input.version===1?input.id:undefined);
-  if(!['outline','black-outline','silhouette','ocean','toon','glow','roadfloorturn_roadfloorturn_color','white','dimian','heisedimian'].includes(key))
+  if(!['outline','black-outline','silhouette','ocean','toon','glow','roadfloorturn_roadfloorturn_color','white','dimian','heisedimian','iridescent-metal'].includes(key))
     throw Error('无法识别内置材质模板。');
+  if(input.templateVersion!==undefined&&input.templateVersion!==1)throw Error('不支持此材质模板版本。');
   const title=typeof input.title==='string'?input.title.trim():'';
   const description=typeof input.description==='string'?input.description.trim():'';
   const parameters=input.parameters;
   if(!title||title.length>40||description.length>120||!parameters||typeof parameters!=='object'||Array.isArray(parameters))
     throw Error('请检查材质名称、说明和参数。');
-  return {format:'scene-atlas-material',version:2,template:key,title,description,parameters};
+  const albedo=input.albedo;
+  if(albedo!==undefined&&(!['roadfloorturn_roadfloorturn_color','white','dimian','heisedimian'].includes(key)||
+    typeof albedo!=='string'||albedo.length>2800000||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(albedo)))
+    throw Error('颜色贴图仅支持 2 MiB 以内的 PNG、JPEG 或 WebP。');
+  return {format:'scene-atlas-material',version:2,template:key,templateVersion:1,title,description,parameters,...(albedo&&{albedo})};
 }
 function checkPresetFormat(input){
   if(!input||typeof input!=='object'||Array.isArray(input))

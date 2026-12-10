@@ -1,6 +1,6 @@
 import { validateSubmission } from './material-package.js';
 
-const MAX_BODY = 32768;
+const MAX_BODY = 4194304;
 const COOKIE = 'scene_review';
 const SESSION_MS = 8 * 60 * 60 * 1000;
 const enc = (s) => new TextEncoder().encode(s);
@@ -52,7 +52,7 @@ function json(status, data, headers = {}) {
 async function readJson(request) {
   if (!/^application\/json(?:;|$)/i.test(request.headers.get('content-type') || '')) throw fail(415, '仅接受 JSON。');
   const raw = await request.text();
-  if (raw.length > MAX_BODY) throw fail(413, '文件超过 32 KB。');
+  if (raw.length > MAX_BODY) throw fail(413, '请求超过 4 MiB。');
   try {
     return JSON.parse(raw);
   } catch {

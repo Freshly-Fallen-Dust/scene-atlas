@@ -32,7 +32,7 @@ async function body(req){
   let length=0;
   for await(const chunk of req){
     length+=chunk.length;
-    if(length>32768)throw errors(413,'文件超过 32 KB。');
+    if(length>4194304)throw errors(413,'请求超过 4 MiB。');
     chunks.push(chunk);
   }
   try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
