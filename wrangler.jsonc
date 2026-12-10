@@ -1,0 +1,17 @@
+﻿{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "scene-atlas",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "observability": { "enabled": true },
+  "assets": { "directory": "./public" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "scene-atlas",
+      "database_id": "97324bce-52c8-4de1-9d18-711017cd9a3b",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": { "SCENE_SECURE_COOKIE": "1" }
+}

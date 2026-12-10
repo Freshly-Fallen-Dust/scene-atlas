@@ -93,7 +93,9 @@ const server=createServer(async(req,res)=>{
     const path=url.pathname==='/'?'index.html':url.pathname.slice(1);
     if(!['GET','HEAD'].includes(req.method)||(!paths.has(path)&&!/^thumbnails\/(basic|contrast|warm|night|overcast|sunset|snow|arena|easter)\.webp$/.test(path)))
       throw errors(404,'页面不存在。');
-    const file=await readFile(new URL(path,import.meta.url));
+    let file;
+    try{file=await readFile(new URL('public/'+path,import.meta.url));}
+    catch{file=await readFile(new URL(path,import.meta.url));}
     res.writeHead(200,{'content-type':mime[extname(path)],'content-length':file.length}).end(req.method==='HEAD'?undefined:file);
   }catch(error){
     if(!error.status)console.error(error);

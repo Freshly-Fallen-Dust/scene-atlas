@@ -1,1 +1,19 @@
-{"type":"module","scripts":{"start":"node server.mjs"}}
+{
+  "name": "scene-atlas",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "wrangler dev --port 8788",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 migrations apply scene-atlas --local",
+    "db:remote": "wrangler d1 migrations apply scene-atlas --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261207.1": true
+  }
+}

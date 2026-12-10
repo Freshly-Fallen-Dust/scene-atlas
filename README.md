@@ -1,9 +1,62 @@
-# 场景图鉴公开部署
+# 场景图鉴 · 公开部署
 
-1. 将 ZIP 解压，把文件上传到 GitHub 仓库根目录。
-2. 在 Render Dashboard 选择 New → Blueprint，连接仓库。
-3. 确认 Starter 服务和 1 GB 持久磁盘的费用，设置 SCENE_REVIEW_TOKEN 为至少 24 字符的维护口令，再部署。
-4. 打开 Render 给出的 HTTPS 网址。访客可以浏览、编辑、下载和提交预设。维护者在审核队列登录后可以通过或驳回。
-5. 上传一个测试预设，刷新后确认记录仍在。审核通过后，退出维护模式确认公开目录能看到该预设。
+线上地址（Cloudflare，免费，无需绑卡）：**https://scene-atlas.chj764466.workers.dev**
 
-当前版本允许访客匿名提交。维护口令仅在 Render 环境变量内设置。部署前的本机记录如需保留，需要迁到持久磁盘上的 submissions.json。
+访客可以浏览、编辑、下载和提交预设；维护者用维护口令登录审核队列，通过后进入公开目录。
+
+## 目录结构
+
+```
+public/index.html      自包含单页（1.49 MB，无外链脚本）
+public/_headers        静态资源安全响应头
+worker.mjs             Cloudflare Worker：/api/* 全部接口
+migrations/*.sql       D1 表结构
+wrangler.jsonc         Workers + D1 绑定
+server.mjs             Node 版同构服务（Render 用）
+render.yaml            Render Blueprint（付费 Starter + 1 GB 磁盘）
+```
+
+静态页面由 Cloudflare Static Assets 直接返回（不占 Worker 请求额度），`/api/*` 才进 Worker；D1 是 SQLite，数据强一致、跨实例不丢。
+
+## 方式 A · Cloudflare Workers + D1（推荐，当前线上）
+
+免费额度：Worker 10 万请求/天；D1 500 MB、每天 500 万行读 / 10 万行写；静态资源不限量。注册不需要信用卡。
+
+首次部署：
+
+```bash
+npm install
+npx wrangler login
+npx wrangler d1 create scene-atlas          # 把返回的 database_id 填进 wrangler.jsonc
+npx wrangler d1 migrations apply scene-atlas --remote
+npx wrangler secret put SCENE_REVIEW_TOKEN  # 至少 24 字符的维护口令
+npx wrangler deploy
+```
+
+日常更新：改 `public/index.html` 后 `npx wrangler deploy`；改表结构就往 `migrations/` 加 `0002_*.sql` 再 `migrations apply --remote`。
+
+## 方式 B · Render（需要 Starter 实例 + 持久磁盘，付费）
+
+1. 仓库根目录已带 `render.yaml`，在 Render Dashboard 选 New → Blueprint 连接本仓库。
+2. 确认 Starter 服务和 1 GB 持久磁盘的费用，设置 `SCENE_REVIEW_TOKEN`（≥24 字符），再部署。
+3. Render Free 计划没有持久磁盘，服务休眠/重启会清空 `submissions.json`，不适合正式使用。
+
+## 接口
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/submissions` | 返回 `{reviewer, entries}`，条目含 `id/status/preset` |
+| POST | `/api/submissions` | 访客提交，校验后入库为 `pending`，返回 `{id}` |
+| POST | `/api/login` | 维护口令换签名 cookie（8 小时，退出即吊销全部会话） |
+| POST | `/api/logout` | 清 cookie 并自增会话 epoch |
+| POST | `/api/review` | 维护者通过/驳回，`{id, status, reason?}` |
+
+约束：仅接受 `application/json`、请求体 ≤32 KB、跨站 POST 直接 403。
+
+## 本地验收
+
+```bash
+node ../_scene-atlas-verify/cf-node-server.mjs   # 用内存 D1 跑 Worker 逻辑
+node ../_scene-atlas-verify/acceptance.mjs       # 23 项用例（BASE 指向本地或线上）
+node ../scene-atlas-deploy/live-check.mjs https://<域名>  # 线上 9 项体检
+```
