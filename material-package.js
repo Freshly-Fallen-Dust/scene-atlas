@@ -1,0 +1,40 @@
+function atlasBuiltIn(input){
+  const key=input.template??(input.version===1?input.id:undefined);
+  if(!['outline','black-outline','silhouette','ocean','toon','glow','roadfloorturn_roadfloorturn_color','white','dimian','heisedimian'].includes(key))
+    throw Error('无法识别内置材质模板。');
+  const title=typeof input.title==='string'?input.title.trim():'';
+  const description=typeof input.description==='string'?input.description.trim():'';
+  const parameters=input.parameters;
+  if(!title||title.length>40||description.length>120||!parameters||typeof parameters!=='object'||Array.isArray(parameters))
+    throw Error('请检查材质名称、说明和参数。');
+  return {format:'scene-atlas-material',version:2,template:key,title,description,parameters};
+}
+export function validateSubmission(input){
+  if(input?.format==='scene-atlas-material'&&(input.version===1||(input.version===2&&input.template!==undefined)))return atlasBuiltIn(input);
+  if(input?.format!=='scene-atlas-material')return validatePreset(input);
+  const title=typeof input.title==='string'?input.title.trim():'';
+  const description=typeof input.description==='string'?input.description.trim():'';
+  const {preview,integration}=input;
+  if(input.version!==2||!title||title.length>40||description.length>120)
+    throw Error('请使用版本 2 材质包，名称最多 40 字，说明最多 120 字。');
+  if(!preview||!['html','css','js'].every(key=>typeof preview[key]==='string')||!preview.html.trim())
+    throw Error('材质包需要提供 HTML、CSS 和 JS 预览字段。');
+  if(!integration||typeof integration!=='object'||Array.isArray(integration))
+    throw Error('材质包需要提供项目接入配置。');
+  return {format:input.format,version:2,title,description,integration,
+    preview:{html:preview.html,css:preview.css,js:preview.js}};
+}
+
+import {validatePreset} from './preset-schema.mjs';
+
+export const example={
+  format:'scene-atlas-material',version:2,title:'风格化排线示例',
+  description:'点击球体切换交叉排线。',
+  integration:{parameters:{palette:['#701e23','#ac4542','#eda5a7'],hatchAngles:[-45,45],spacing:5},
+    notes:'亮度分为三档。在物体坐标中沿两组斜向轴叠加排线。预览用 CSS 示意，3D 项目需在材质 Shader 中实现。'},
+  preview:{
+    html:'<button aria-label="切换排线"></button>',
+    css:'body{display:grid;place-items:center;height:100vh;margin:0;background:#26313d}button{width:min(48vw,58vh);aspect-ratio:1;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 34% 29%,#eda5a7 0 47%,#ac4542 47% 65%,#701e23 65%);position:relative}button::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(45deg,#691d2425 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,#691d2425 0 1px,transparent 1px 5px)}button.clean::after{display:none}',
+    js:'const button=document.querySelector("button");button.onclick=()=>button.classList.toggle("clean");'
+  }
+};
