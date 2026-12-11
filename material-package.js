@@ -1,4 +1,23 @@
+function validateCustomSurface(input){
+  const title=typeof input.title==='string'?input.title.trim():'';
+  const description=typeof input.description==='string'?input.description.trim():'';
+  const expression=input.expression;
+  if(input.version!==2||input.templateVersion!==1||!title||title.length>40||description.length>120)throw Error('请检查着色器模板版本、名称与说明。');
+  if(typeof expression!=='string'||expression.length>1200||!/^[a-zA-Z0-9_.,+*\/()\s-]+$/.test(expression)||/\/\*|\/\//.test(expression))throw Error('请输入一个返回 vec3 的 GLSL 表达式。');
+  const tokens=expression.match(/[a-zA-Z_]\w*/g)??[];
+  const allowed=new Set('vec2 vec3 vec4 float sin cos abs pow min max clamp mix smoothstep dot normalize fract floor length x y z r g b xy xyz rgb uv normal position facing amount'.split(' '));
+  let depth=0;
+  for(const ch of expression){
+    if(ch==='(')depth++;
+    if(ch===')'&&--depth<0)throw Error('着色表达式括号不匹配。');
+  }
+  if(depth||tokens.some(token=>!allowed.has(token)))throw Error('着色表达式含有不支持的名称或括号。');
+  const amount=input.parameters?.amount;
+  if(!Number.isFinite(amount)||amount<0||amount>1)throw Error('强度 amount 必须为 0 至 1。');
+  return {format:'scene-atlas-material',version:2,template:'custom-surface',templateVersion:1,title,description,expression,parameters:{amount}};
+}
 function atlasBuiltIn(input){
+  if(input.template==='custom-surface')return validateCustomSurface(input);
   const source=input.template??(input.version===1?input.id:undefined);
   const standard=['roadfloorturn_roadfloorturn_color','white','dimian','heisedimian'];
   const key=standard.includes(source)?'builtin-standard':source==='black-outline'?'outline':source;
