@@ -51,7 +51,11 @@ npx wrangler deploy
 | POST | `/api/logout` | 清 cookie 并自增会话 epoch |
 | POST | `/api/review` | 维护者通过/驳回，`{id, status, reason?}` |
 
-约束：仅接受 `application/json`、请求体 ≤32 KB、跨站 POST 直接 403。
+约束：仅接受 `application/json`、请求体 ≤4 MiB、跨站 POST 直接 403。
+
+## 材质包
+
+卡片和材质编辑器导出 `.material.zip`。上传入口可读取新版材质 ZIP、旧版材质 JSON 与场景 JSON。预览复用图鉴内置模板或原独立演示。ZIP 中的着色器和接入脚本供下游项目使用，上传时由图鉴复用站内已有的模板实现（客户端解包后把 `textures/` 还原成 `albedo` data URL，再按普通材质预设提交，服务端结构不变）。
 
 ## 本地验收
 
