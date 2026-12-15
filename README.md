@@ -53,13 +53,15 @@ npx wrangler deploy
 
 约束：仅接受 `application/json`、请求体 ≤4 MiB、跨站 POST 直接 403。
 
-## 材质包
+## 材质包 / 场景包（统一清单）
 
-卡片和材质编辑器导出 `.material.zip`，场景卡片与场景编辑页导出 `.scene.zip`。上传入口可读取场景 ZIP、材质 ZIP 与旧版预设 JSON；同一个 ZIP 里同时含 `scene.json` 与 `material.json` 会被拒绝。
+卡片和材质编辑器导出 `.material.zip`，场景卡片与场景编辑页导出 `.scene.zip`。新版 ZIP 根目录放 `manifest.json`（`schemaVersion:1`、`kind: material|scene`、`effect`、`parameters`、`resources`、`passes`、`requirements`），资源由 `resources` 声明、被 `passes` 引用，文件放在 `shader/`、`textures/`、`preview/`。
 
-材质 ZIP 里只保留还原观感所需的内容：`material.json`（含 `packageVersion:1`、`files` 引用、`renderGuide` 文本）、`textures/`、`shader/vertex.glsl` 与 `shader/fragment.glsl`（outline / ocean / iridescent-metal / builtin-standard 模板）。引擎接入脚本（`integration/`）不再打包，manifest 里的 `engines` / `engineIntegration` 会被剔除。上传时客户端解包并把 `textures/` 还原成 data URL 后，按普通材质预设提交，服务端结构不变。
+- 内置模板按绘制步骤（passes）保留参数与资源（如 outline 的 `surface` + `shell`，silhouette 的 `mask` + `composite`）；
+- 自带演示的材质保留作者提供的 `preview/index.html|css|js` 与 `requirements.integration`；
+- 图鉴使用站内模板预览内置效果；`engines` / `engineIntegration` 不再打包。
 
-场景 ZIP 为 `scene.json`（含 `packageVersion:1` 与 `implementation`：shader 文件清单、绑定说明、验证步骤）+ `shader/lighting.vert|frag.glsl`，另按阴影类型附 `shader/depth.vert|frag.glsl`（ShadowMap）或 `shader/planar.vert|frag.glsl`（Planar）。上传时只取 `scene.json` 并去掉 `packageVersion`，服务端结构不变。
+上传入口兼容新版 `manifest.json`、旧版 `scene.json` / `material.json` 与旧版裸 JSON。客户端解包后还原成旧结构（`template` + `parameters` + `albedo` data URL 等）再按普通预设提交，服务端结构不变。同一个 ZIP 里出现多份清单会被拒绝；单个 ZIP ≤4 MiB、解压后 ≤4 MiB 且 ≤40 个文件。
 
 ## 本地验收
 

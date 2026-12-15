@@ -4347,10 +4347,8 @@ function Md(settings,albedo){
     uniforms.keyDirection.value.copy(light).transformDirection(camera.matrixWorldInverse);
   }};
 }
-var wd=[["roadfloorturn_roadfloorturn_color","\u6CA5\u9752\u9053\u8DEF","\u5E26\u767D\u8272\u865A\u7EBF\u4E0E\u53CC\u9EC4\u8FB9\u7EBF\u7684\u6CA5\u9752\u8DEF\u9762\u3002"],["white","\u767D\u8272\u5730\u7816","\u6D45\u8272\u65B9\u5F62\u5730\u7816\u3002"],["dimian","\u68D5\u8272\u5730\u9762","\u5E26\u78E8\u635F\u4E0E\u6591\u9A73\u7EC6\u8282\u7684\u68D5\u8272\u5730\u9762\u3002"],["heisedimian","\u9ED1\u8272\u5730\u9762","\u5E26\u7EC6\u5BC6\u7EB9\u7406\u7684\u6DF1\u8272\u5730\u9762\u3002"]].map(([n,e,t])=>({id:n,group:"builtin-standard",title:e,description:t,create:Md,parameters:{albedoMap:n,baseColor:[255,255,255,255],baseColorIntensity:[1,1,1],uvScaleOffset:[1,1,0,0],roughness:.85,metallic:0,specularIntensity:.5,...Lr[n].startsWith("data:image/png")&&{alphaTest:.5}},assets:{[n]:Lr[n]},application:"Cocos Creator builtin-standard\uFF1A\u5C06\u9644\u5E26\u7684\u8D34\u56FE\u7528\u4F5C AlbedoMap\uFF0C\u5E76\u5E94\u7528\u989C\u8272\u3001\u5E73\u94FA\u3001\u7C97\u7CD9\u5EA6\u3001\u91D1\u5C5E\u5EA6\u4E0E\u9AD8\u5149\u53C2\u6570\u3002\u82E5\u6709 alphaTest\uFF0C\u542F\u7528 USE_ALPHA_TEST \u5E76\u4F7F\u7528\u8BE5\u9608\u503C\u3002"})),br=[{title:"3D \u63CF\u8FB9",description:"\u767D\u8272\u8F6E\u5ED3\u9AD8\u4EAE\u3002\u62D6\u52A8\u6A21\u578B\u67E5\u770B\u4E0D\u540C\u89D2\u5EA6\u3002",id:"outline",create:U0,parameters:Vs,application:"\u767D\u8272\u63CF\u8FB9\u4E0E\u7EFF\u8272\u57FA\u7840\u8272\u5747\u5BF9\u5E94\u5361\u7247\u3002\u63CF\u8FB9\u7C97\u7EC6 1 \u5728\u56FE\u9274\u6620\u5C04\u4E3A\u5916\u58F3\u6CD5\u7EBF\u5916\u6269 0.042 \u573A\u666F\u5355\u4F4D\uFF0C\u5E73\u9762\u4F7F\u7528\u8FB9\u6846\u3002\u76EE\u6807\u5F15\u64CE\u6309\u6A21\u578B\u5C3A\u5BF8\u6807\u5B9A\u3002"},{title:"\u5361\u901A\u6D77\u9762",description:"\u84DD\u8272\u6C34\u4F53\u3001\u7F13\u6162\u6D41\u52A8\u7684\u6CE1\u6CAB\u4E0E\u7F51\u72B6\u5149\u6591\u3002",id:"ocean",create:gd,parameters:G0,assets:Il,application:"assets \u4E3A\u9884\u89C8\u540C\u6B3E WebP\u3002\u5C06\u8D34\u56FE\u8BBE\u4E3A\u91CD\u590D\u91C7\u6837\uFF0C\u6309 UV \u5E94\u7528\u53C2\u6570\u3002\u7CBE\u786E\u590D\u73B0\u6DF7\u8272\u548C\u6270\u52A8\u9700\u79FB\u690D\u56FE\u9274\u7684\u6C34\u9762 shader\u3002"},{title:"\u98CE\u683C\u5316\u4E09\u6E32\u4E8C",description:"\u7C89\u7EA2\u4EAE\u9762\u3001\u7EA2\u8272\u6697\u9762\u548C\u4EA4\u53C9\u6392\u7EBF\u3002",id:"toon",create:Ad,parameters:j0,application:"\u6309 Blender \u622A\u56FE\u91CD\u5EFA\u3002\u4F7F\u7528\u6CD5\u7EBF\u4E0E\u5E73\u884C\u5149\u70B9\u79EF\u8FD1\u4F3C Shader to RGB\uFF0C\u8272\u5E26\u9608\u503C\u4E0E\u90E8\u5206\u989C\u8272\u6309\u53C2\u8003\u753B\u9762\u6807\u5B9A\u3002GLSL \u4F7F\u7528 Three.js \u5185\u7F6E\u77E9\u9635\u53CA\u989C\u8272\u8F93\u51FA\u6BB5\uFF0C\u79FB\u690D\u65F6\u6620\u5C04\u5230\u76EE\u6807\u5F15\u64CE\u3002",shader:{vertex:F0,fragment:W0}},{title:"\u900F\u89C6\u53D1\u5149",description:"\u534A\u900F\u660E\u9752\u84DD\u4E2D\u90E8\u4E0E\u4EAE\u8FB9\u3002",id:"glow",create:vd,parameters:Z0,shader:{vertex:J0,fragment:Y0},application:"\u6309\u53C2\u8003\u56FE\u91C7\u7528\u9752\u84DD\u914D\u8272\u3002\u6309\u89C6\u7EBF\u4E0E\u6CD5\u7EBF\u7684\u5939\u89D2\u8BA1\u7B97\u83F2\u6D85\u5C14\u8FB9\u7F18\u5149\u5E76\u900F\u660E\u6DF7\u5408\uFF0C\u5C01\u95ED\u6A21\u578B\u53EA\u6E32\u67D3\u6B63\u9762\uFF1B\u7A7F\u900F\u5176\u4ED6\u7269\u4F53\u9700\u8981\u76EE\u6807\u5F15\u64CE\u53E6\u8BBE\u6DF1\u5EA6\u6D4B\u8BD5\u548C\u6E32\u67D3\u5C42\u3002"},{title:"\u9ED1\u8272\u63CF\u8FB9",description:"\u9ED1\u8272\u53CD\u9762\u5916\u58F3\u63CF\u8FB9\uFF0C\u4FDD\u7559\u6A21\u578B\u5C40\u90E8\u7ED3\u6784\u7EBF\u3002",id:"black-outline",create:U0,parameters:xd,application:"\u4F7F\u7528\u53CD\u9762\u5916\u58F3\u63CF\u8FB9\uFF0C\u9ED1\u8272\u8F93\u51FA\u4E0E\u5361\u7247\u4E00\u81F4\u3002\u56FE\u9274\u5BBD\u5EA6 1 \u5BF9\u5E94\u6CD5\u7EBF\u5916\u6269 0.042 \u573A\u666F\u5355\u4F4D\u3002"},{title:"\u5916\u8F6E\u5ED3\u63CF\u8FB9",description:"\u6309\u6574\u4EF6\u6A21\u578B\u7684\u526A\u5F71\u63CF\u8FB9\uFF0C\u9762\u5185\u7ED3\u6784\u4E0D\u51FA\u7EBF\u3002",id:"silhouette",create:yd,parameters:X0,shader:{vertex:Q0,fragment:V0},application:"\u5148\u628A\u6574\u4F53\u6A21\u578B\u6E32\u67D3\u6210\u4E8C\u503C\u906E\u7F69\uFF0C\u518D\u5411\u5916\u6269\u5F20\u5E76\u51CF\u53BB\u539F\u906E\u7F69\uFF0C\u5728\u573A\u666F\u4E0A\u5408\u6210\u3002\u53EA\u63CF\u753B\u6A21\u578B\u4E0E\u80CC\u666F\u4EA4\u754C\uFF0C\u771F\u5B9E\u9542\u7A7A\u7684\u8FB9\u754C\u4E5F\u4F1A\u51FA\u7EBF\u3002"},...wd];function Nl(n,e=n.parameters){let{id:t,title:i,description:r,application:s,assets:a,shader:o}=n;return{format:"scene-atlas-material",version:2,template:n.template??n.group??(t==="black-outline"?"outline":t),templateVersion:1,...(n.expression&&{expression:n.expression}),...(n.variant??(n.group||t==="black-outline"?t:undefined))&&{variant:n.variant??t},...n.albedo&&{albedo:n.albedo},id:t,title:i,description:r,parameters:e,application:s,...n.group&&{effect:n.group},...a&&!n.albedo&&{assets:a},...o&&{shader:o}}}function q0(n,e,t,i){for(let[r,s]of br.entries()){let{title:a,description:o,id:l,create:c}=s,{card:h,host:d,body:u}=e(n,"M"+String(r+1).padStart(2,"0"),"\u6750\u8D28");h.classList.add("material-card"),h.dataset.material=l;let p=document.createElement("h2");p.textContent=a;let m=document.createElement("p");m.textContent=o;let A=document.createElement("div");A.className="card-meta",A.textContent={outline:"\u53C2\u8003 \xB7 3D \u63CF\u8FB9",ocean:"\u53C2\u8003 \xB7 3D \u5361\u901A\u6D41\u4F53",toon:"\u53C2\u8003 \xB7 Blender \u6750\u8D28\u8282\u70B9",glow:"\u89C6\u89D2\u8FB9\u7F18\u5149","black-outline":"\u53CD\u9762\u5916\u58F3\u63CF\u8FB9",silhouette:"\u5C4F\u5E55\u7A7A\u95F4\u526A\u5F71"}[l]??s.group;let f=document.createElement("div");f.className="card-actions";let g=document.createElement("button");g.disabled=!0,g.className="material-effect-toggle",g.type="button",g.hidden=l==="toon"||l==="glow"||!!s.group;let v=document.createElement("button");v.textContent="下载材质 ZIP",v.onclick=()=>t(Nl(s),l+".material.json");let x=document.createElement("button");x.textContent="\u8FDB\u5165\u7F16\u8F91 \u2197",x.onclick=()=>i(s),f.append(v,x),u.append(p,m,A,f),Ll(d,s,g.hidden?void 0:g)}}function Ll(n,e,t,i=()=>e.parameters){let{id:r,create:s}=e,a="sphere",o,l=document.createElement("button");l.type="button",l.className="shape-toggle";function c(){let[,A,f]=Qs.find(([g])=>g===a);l.title="\u5207\u6362\u9884\u89C8\u6A21\u578B \xB7 "+A,l.setAttribute("aria-label",l.title),l.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+f+"</svg>"}c(),n.append(l);let h=r==="ocean"?"\u6C34\u6D41":"\u63CF\u8FB9",d=A=>{t.setAttribute("aria-pressed",String(A)),t.setAttribute("aria-label",h),t.title=h+(A?"\u5DF2\u5F00\u542F":"\u5DF2\u5173\u95ED")};if(t){let A=r==="ocean"?'<path d="M3 9c3-4 6 4 9 0s6 4 9 0M3 15c3-4 6 4 9 0s6 4 9 0"/>':'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5"/>';t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+A+'<path class="effect-off" d="M4 20 20 4"/></svg>',d(!0),n.append(t)}let u=document.createElement("span");u.className="stage-hint material-gesture",u.textContent="\u5DE6\u952E\u65CB\u8F6C \xB7 \u53F3\u952E\u7F29\u653E \xB7 Shift + \u5DE6\u952E\u5E73\u79FB",n.append(u);let p=!1,m=new IntersectionObserver(([A])=>{if(!(!A.isIntersecting||p)){p=!0,m.disconnect();try{let y=function(){g.shape(a),x.target.set(0,0,0),a==="plane"?g.camera.position.set(0,3.8,2.3):g.camera.position.set(0,.35,4.2),x.update()},f=new Nn({antialias:!0});f.setPixelRatio(Math.min(devicePixelRatio,1.5)),n.append(f.domElement);let g=s(i()),v=!0;Rl(f.domElement);let x=new Un(g.camera,f.domElement);x.mouseButtons.RIGHT=Jt.DOLLY,x.minDistance=1.6,x.maxDistance=10,x.touches.TWO=ui.DOLLY_PAN,y(),l.onclick=()=>{let k=Qs.findIndex(([j])=>j===a);a=Qs[(k+1)%Qs.length][0],y(),c()};let w=()=>{!n.clientWidth||!n.clientHeight||(f.setSize(n.clientWidth,n.clientHeight,!1),g.resize?.(n.clientWidth/n.clientHeight,f),g.camera.isPerspectiveCamera&&(g.camera.aspect=n.clientWidth/n.clientHeight,g.camera.updateProjectionMatrix()))},M=new ResizeObserver(w);M.observe(n),w();let C=!0,R=new IntersectionObserver(([k])=>{C=k.isIntersecting});R.observe(n);let B;if(f.setAnimationLoop(k=>{if(!C||!n.clientWidth)return;x.update();let j=i();j!==B&&(g.apply?.(j),B=j),g.update(k*.001,v),g.render?g.render(f):f.render(g.scene,g.camera)}),o=()=>{M.disconnect(),R.disconnect(),x.dispose(),f.setAnimationLoop(null);for(let k of[g.scene,...g.extraScenes??[]])k.traverse(j=>{let U=j.material;if(U){for(let X of Object.values(U.uniforms??{}))X.value?.isTexture&&X.value.dispose();U.dispose()}});g.dispose?.(),f.dispose(),f.forceContextLoss()},!t)return;t.disabled=!1,t.onclick=()=>{v=!v,g.toggle?.(v),d(v)}}catch{n.textContent="\u5F53\u524D\u8BBE\u5907\u65E0\u6CD5\u8FD0\u884C WebGL \u9884\u89C8\u3002",t&&(t.disabled=!0)}}});return m.observe(n),()=>{m.disconnect(),o?.(),n.replaceChildren()}}var Sd="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";function makeCustomSurface(expression){
-  const {scene,camera}=Gn(), amount={value:0};
-  const material=new gt({side:Pt,uniforms:{surfaceAmount:amount},
-    vertexShader:`
+var wd=[["roadfloorturn_roadfloorturn_color","\u6CA5\u9752\u9053\u8DEF","\u5E26\u767D\u8272\u865A\u7EBF\u4E0E\u53CC\u9EC4\u8FB9\u7EBF\u7684\u6CA5\u9752\u8DEF\u9762\u3002"],["white","\u767D\u8272\u5730\u7816","\u6D45\u8272\u65B9\u5F62\u5730\u7816\u3002"],["dimian","\u68D5\u8272\u5730\u9762","\u5E26\u78E8\u635F\u4E0E\u6591\u9A73\u7EC6\u8282\u7684\u68D5\u8272\u5730\u9762\u3002"],["heisedimian","\u9ED1\u8272\u5730\u9762","\u5E26\u7EC6\u5BC6\u7EB9\u7406\u7684\u6DF1\u8272\u5730\u9762\u3002"]].map(([n,e,t])=>({id:n,group:"builtin-standard",title:e,description:t,create:Md,parameters:{albedoMap:n,baseColor:[255,255,255,255],baseColorIntensity:[1,1,1],uvScaleOffset:[1,1,0,0],roughness:.85,metallic:0,specularIntensity:.5,...Lr[n].startsWith("data:image/png")&&{alphaTest:.5}},assets:{[n]:Lr[n]},application:"Cocos Creator builtin-standard\uFF1A\u5C06\u9644\u5E26\u7684\u8D34\u56FE\u7528\u4F5C AlbedoMap\uFF0C\u5E76\u5E94\u7528\u989C\u8272\u3001\u5E73\u94FA\u3001\u7C97\u7CD9\u5EA6\u3001\u91D1\u5C5E\u5EA6\u4E0E\u9AD8\u5149\u53C2\u6570\u3002\u82E5\u6709 alphaTest\uFF0C\u542F\u7528 USE_ALPHA_TEST \u5E76\u4F7F\u7528\u8BE5\u9608\u503C\u3002"})),br=[{title:"3D \u63CF\u8FB9",description:"\u767D\u8272\u8F6E\u5ED3\u9AD8\u4EAE\u3002\u62D6\u52A8\u6A21\u578B\u67E5\u770B\u4E0D\u540C\u89D2\u5EA6\u3002",id:"outline",create:U0,parameters:Vs,application:"\u767D\u8272\u63CF\u8FB9\u4E0E\u7EFF\u8272\u57FA\u7840\u8272\u5747\u5BF9\u5E94\u5361\u7247\u3002\u63CF\u8FB9\u7C97\u7EC6 1 \u5728\u56FE\u9274\u6620\u5C04\u4E3A\u5916\u58F3\u6CD5\u7EBF\u5916\u6269 0.042 \u573A\u666F\u5355\u4F4D\uFF0C\u5E73\u9762\u4F7F\u7528\u8FB9\u6846\u3002\u76EE\u6807\u5F15\u64CE\u6309\u6A21\u578B\u5C3A\u5BF8\u6807\u5B9A\u3002"},{title:"\u5361\u901A\u6D77\u9762",description:"\u84DD\u8272\u6C34\u4F53\u3001\u7F13\u6162\u6D41\u52A8\u7684\u6CE1\u6CAB\u4E0E\u7F51\u72B6\u5149\u6591\u3002",id:"ocean",create:gd,parameters:G0,assets:Il,application:"assets \u4E3A\u9884\u89C8\u540C\u6B3E WebP\u3002\u5C06\u8D34\u56FE\u8BBE\u4E3A\u91CD\u590D\u91C7\u6837\uFF0C\u6309 UV \u5E94\u7528\u53C2\u6570\u3002\u7CBE\u786E\u590D\u73B0\u6DF7\u8272\u548C\u6270\u52A8\u9700\u79FB\u690D\u56FE\u9274\u7684\u6C34\u9762 shader\u3002"},{title:"\u98CE\u683C\u5316\u4E09\u6E32\u4E8C",description:"\u7C89\u7EA2\u4EAE\u9762\u3001\u7EA2\u8272\u6697\u9762\u548C\u4EA4\u53C9\u6392\u7EBF\u3002",id:"toon",create:Ad,parameters:j0,application:"\u6309 Blender \u622A\u56FE\u91CD\u5EFA\u3002\u4F7F\u7528\u6CD5\u7EBF\u4E0E\u5E73\u884C\u5149\u70B9\u79EF\u8FD1\u4F3C Shader to RGB\uFF0C\u8272\u5E26\u9608\u503C\u4E0E\u90E8\u5206\u989C\u8272\u6309\u53C2\u8003\u753B\u9762\u6807\u5B9A\u3002GLSL \u4F7F\u7528 Three.js \u5185\u7F6E\u77E9\u9635\u53CA\u989C\u8272\u8F93\u51FA\u6BB5\uFF0C\u79FB\u690D\u65F6\u6620\u5C04\u5230\u76EE\u6807\u5F15\u64CE\u3002",shader:{vertex:F0,fragment:W0}},{title:"\u900F\u89C6\u53D1\u5149",description:"\u534A\u900F\u660E\u9752\u84DD\u4E2D\u90E8\u4E0E\u4EAE\u8FB9\u3002",id:"glow",create:vd,parameters:Z0,shader:{vertex:J0,fragment:Y0},application:"\u6309\u53C2\u8003\u56FE\u91C7\u7528\u9752\u84DD\u914D\u8272\u3002\u6309\u89C6\u7EBF\u4E0E\u6CD5\u7EBF\u7684\u5939\u89D2\u8BA1\u7B97\u83F2\u6D85\u5C14\u8FB9\u7F18\u5149\u5E76\u900F\u660E\u6DF7\u5408\uFF0C\u5C01\u95ED\u6A21\u578B\u53EA\u6E32\u67D3\u6B63\u9762\uFF1B\u7A7F\u900F\u5176\u4ED6\u7269\u4F53\u9700\u8981\u76EE\u6807\u5F15\u64CE\u53E6\u8BBE\u6DF1\u5EA6\u6D4B\u8BD5\u548C\u6E32\u67D3\u5C42\u3002"},{title:"\u9ED1\u8272\u63CF\u8FB9",description:"\u9ED1\u8272\u53CD\u9762\u5916\u58F3\u63CF\u8FB9\uFF0C\u4FDD\u7559\u6A21\u578B\u5C40\u90E8\u7ED3\u6784\u7EBF\u3002",id:"black-outline",create:U0,parameters:xd,application:"\u4F7F\u7528\u53CD\u9762\u5916\u58F3\u63CF\u8FB9\uFF0C\u9ED1\u8272\u8F93\u51FA\u4E0E\u5361\u7247\u4E00\u81F4\u3002\u56FE\u9274\u5BBD\u5EA6 1 \u5BF9\u5E94\u6CD5\u7EBF\u5916\u6269 0.042 \u573A\u666F\u5355\u4F4D\u3002"},{title:"\u5916\u8F6E\u5ED3\u63CF\u8FB9",description:"\u6309\u6574\u4EF6\u6A21\u578B\u7684\u526A\u5F71\u63CF\u8FB9\uFF0C\u9762\u5185\u7ED3\u6784\u4E0D\u51FA\u7EBF\u3002",id:"silhouette",create:yd,parameters:X0,shader:{vertex:Q0,fragment:V0},application:"\u5148\u628A\u6574\u4F53\u6A21\u578B\u6E32\u67D3\u6210\u4E8C\u503C\u906E\u7F69\uFF0C\u518D\u5411\u5916\u6269\u5F20\u5E76\u51CF\u53BB\u539F\u906E\u7F69\uFF0C\u5728\u573A\u666F\u4E0A\u5408\u6210\u3002\u53EA\u63CF\u753B\u6A21\u578B\u4E0E\u80CC\u666F\u4EA4\u754C\uFF0C\u771F\u5B9E\u9542\u7A7A\u7684\u8FB9\u754C\u4E5F\u4F1A\u51FA\u7EBF\u3002"},...wd];function Nl(n,e=n.parameters){let{id:t,title:i,description:r,application:s,assets:a,shader:o}=n;return{format:"scene-atlas-material",version:2,template:n.template??n.group??(t==="black-outline"?"outline":t),templateVersion:1,...(n.expression&&{expression:n.expression}),...(n.variant??(n.group||t==="black-outline"?t:undefined))&&{variant:n.variant??t},...n.albedo&&{albedo:n.albedo},id:t,title:i,description:r,parameters:e,application:s,...n.group&&{effect:n.group},...a&&!n.albedo&&{assets:a},...o&&{shader:o}}}function q0(n,e,t,i){for(let[r,s]of br.entries()){let{title:a,description:o,id:l,create:c}=s,{card:h,host:d,body:u}=e(n,"M"+String(r+1).padStart(2,"0"),"\u6750\u8D28");h.classList.add("material-card"),h.dataset.material=l;let p=document.createElement("h2");p.textContent=a;let m=document.createElement("p");m.textContent=o;let A=document.createElement("div");A.className="card-meta",A.textContent={outline:"\u53C2\u8003 \xB7 3D \u63CF\u8FB9",ocean:"\u53C2\u8003 \xB7 3D \u5361\u901A\u6D41\u4F53",toon:"\u53C2\u8003 \xB7 Blender \u6750\u8D28\u8282\u70B9",glow:"\u89C6\u89D2\u8FB9\u7F18\u5149","black-outline":"\u53CD\u9762\u5916\u58F3\u63CF\u8FB9",silhouette:"\u5C4F\u5E55\u7A7A\u95F4\u526A\u5F71"}[l]??s.group;let f=document.createElement("div");f.className="card-actions";let g=document.createElement("button");g.disabled=!0,g.className="material-effect-toggle",g.type="button",g.hidden=l==="toon"||l==="glow"||!!s.group;let v=document.createElement("button");v.textContent="下载材质 ZIP",v.onclick=()=>t(Nl(s),l+".material.json");let x=document.createElement("button");x.textContent="\u8FDB\u5165\u7F16\u8F91 \u2197",x.onclick=()=>i(s),f.append(v,x),u.append(p,m,A,f),Ll(d,s,g.hidden?void 0:g)}}function Ll(n,e,t,i=()=>e.parameters){let{id:r,create:s}=e,a="sphere",o,l=document.createElement("button");l.type="button",l.className="shape-toggle";function c(){let[,A,f]=Qs.find(([g])=>g===a);l.title="\u5207\u6362\u9884\u89C8\u6A21\u578B \xB7 "+A,l.setAttribute("aria-label",l.title),l.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+f+"</svg>"}c(),n.append(l);let h=r==="ocean"?"\u6C34\u6D41":"\u63CF\u8FB9",d=A=>{t.setAttribute("aria-pressed",String(A)),t.setAttribute("aria-label",h),t.title=h+(A?"\u5DF2\u5F00\u542F":"\u5DF2\u5173\u95ED")};if(t){let A=r==="ocean"?'<path d="M3 9c3-4 6 4 9 0s6 4 9 0M3 15c3-4 6 4 9 0s6 4 9 0"/>':'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5"/>';t.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+A+'<path class="effect-off" d="M4 20 20 4"/></svg>',d(!0),n.append(t)}let u=document.createElement("span");u.className="stage-hint material-gesture",u.textContent="\u5DE6\u952E\u65CB\u8F6C \xB7 \u53F3\u952E\u7F29\u653E \xB7 Shift + \u5DE6\u952E\u5E73\u79FB",n.append(u);let p=!1,m=new IntersectionObserver(([A])=>{if(!(!A.isIntersecting||p)){p=!0,m.disconnect();try{let y=function(){g.shape(a),x.target.set(0,0,0),a==="plane"?g.camera.position.set(0,3.8,2.3):g.camera.position.set(0,.35,4.2),x.update()},f=new Nn({antialias:!0});f.setPixelRatio(Math.min(devicePixelRatio,1.5)),n.append(f.domElement);let g=s(i()),v=!0;Rl(f.domElement);let x=new Un(g.camera,f.domElement);x.mouseButtons.RIGHT=Jt.DOLLY,x.minDistance=1.6,x.maxDistance=10,x.touches.TWO=ui.DOLLY_PAN,y(),l.onclick=()=>{let k=Qs.findIndex(([j])=>j===a);a=Qs[(k+1)%Qs.length][0],y(),c()};let w=()=>{!n.clientWidth||!n.clientHeight||(f.setSize(n.clientWidth,n.clientHeight,!1),g.resize?.(n.clientWidth/n.clientHeight,f),g.camera.isPerspectiveCamera&&(g.camera.aspect=n.clientWidth/n.clientHeight,g.camera.updateProjectionMatrix()))},M=new ResizeObserver(w);M.observe(n),w();let C=!0,R=new IntersectionObserver(([k])=>{C=k.isIntersecting});R.observe(n);let B;if(f.setAnimationLoop(k=>{if(!C||!n.clientWidth)return;x.update();let j=i();j!==B&&(g.apply?.(j),B=j),g.update(k*.001,v),g.render?g.render(f):f.render(g.scene,g.camera)}),o=()=>{M.disconnect(),R.disconnect(),x.dispose(),f.setAnimationLoop(null);for(let k of[g.scene,...g.extraScenes??[]])k.traverse(j=>{let U=j.material;if(U){for(let X of Object.values(U.uniforms??{}))X.value?.isTexture&&X.value.dispose();U.dispose()}});g.dispose?.(),f.dispose(),f.forceContextLoss()},!t)return;t.disabled=!1,t.onclick=()=>{v=!v,g.toggle?.(v),d(v)}}catch{n.textContent="\u5F53\u524D\u8BBE\u5907\u65E0\u6CD5\u8FD0\u884C WebGL \u9884\u89C8\u3002",t&&(t.disabled=!0)}}});return m.observe(n),()=>{m.disconnect(),o?.(),n.replaceChildren()}}var Sd="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'";function customSurfaceSources(expression){
+  return {vertex:`
       varying vec3 point, eyeNormal, eyePoint;
       varying vec2 surfaceUv;
       void main(){
@@ -4358,7 +4356,7 @@ var wd=[["roadfloorturn_roadfloorturn_color","\u6CA5\u9752\u9053\u8DEF","\u5E26\
         vec4 view=modelViewMatrix*vec4(position,1.);
         eyePoint=view.xyz; gl_Position=projectionMatrix*view;
       }`,
-    fragmentShader:`
+    fragment:`
       varying vec3 point, eyeNormal, eyePoint;
       varying vec2 surfaceUv;
       uniform float surfaceAmount;
@@ -4368,7 +4366,16 @@ var wd=[["roadfloorturn_roadfloorturn_color","\u6CA5\u9752\u9053\u8DEF","\u5E26\
         float facing=max(dot(normal,normalize(-eyePoint)),0.), amount=surfaceAmount;
         vec3 color=(${expression});
         gl_FragColor=vec4(clamp(color,0.,1.),1.);
-      }`});
+      }`};
+}
+function customSurfaceShaderOptions(expression){
+  const {vertex,fragment}=customSurfaceSources(expression);
+  return {vertexShader:vertex,fragmentShader:fragment};
+}
+function makeCustomSurface(expression){
+  const {scene,camera}=Gn(), amount={value:0};
+  const material=new gt({side:Pt,uniforms:{surfaceAmount:amount},
+    ...customSurfaceShaderOptions(expression)});
   const mesh=new Ue(Ot('sphere'),material);
   scene.add(mesh);
   return {scene,camera,apply(values){amount.value=values.amount;},update(){},shape(value){
@@ -4534,9 +4541,43 @@ version 0.8.2
 const atlasRenderGuides={
   ocean:'Bind foam, distortion and caustics textures to foamMap, distortionMap and causticsMap with repeat wrapping. Advance time in seconds while playing. Map color and causticColor RGB bytes to 0–1 and color alpha to waterAlpha. Bind the remaining foam, distortion and caustic parameters by name. Render a double-sided surface; enable blending when waterAlpha < 1.',
   'iridescent-metal':'Render double-sided. Bind object position and view-space normal and position. Uniforms: metal=metallic, size=specularSize*2/specularDivisor, rough=specularRoughness, scale=reflectionVoronoi.scale, contrast=reflectionContrast, brightness=reflectionBrightness, level=reflectionHSV[2]. Match preview clamping: metal 0–1; size numerator input 0–8, divisor 0.05–16; rough 0–1; scale 0.05–20; contrast 0–10; brightness −1–1; level 0–1. Other authoring fields do not drive this preview.',
-  silhouette:'First render the same mesh and camera into a black mask render target using an opaque white unlit material, double-sided, nearest filtering. Next render the visible mesh with its baseColor using a rough standard material. Composite the fullscreen shader pair with blending enabled and depth testing/writing off. Bind mask, ink from outlineColor and stepUV = outlinePixels × devicePixelRatio / drawingBufferSize per axis.',
+  silhouette:'保留目标原贴图、原材质和玩法配色。用同一相机生成独立遮罩，按场景深度处理遮挡，最近邻采样。将扩张后的遮罩减去原遮罩，使用 Alpha 混合叠加白边。关闭合成的深度测试和写入。stepUV = outlinePixels × devicePixelRatio / 绘制缓冲宽高。',
   'builtin-standard':'Use the supplied GLSL pair. Sample albedo as sRGB decoded to linear; use repeat wrapping. Bind tint RGB to linear baseColor times baseColorIntensity, alpha to baseColor alpha / 255. Bind uvTransform to uvScaleOffset and alphaCutoff to alphaTest (default zero). Bind roughness, metallic and specularIntensity directly. Pass normalized view-space keyDirection, linear keyRadiance (preview 2.1 per channel), and ambientRadiance (preview 0.46 per channel). Preview key world direction is normalize(-3,5,4). Supply matrices, vertex attributes and linear-to-output color conversion. Use double-sided rendering and alpha blending when needed. The shader uses GGX with one directional light and an ambient approximation.'
 };
+const effectBindings={
+ outline:{shell:{width:['outlineWidth'],ink:['outlineColor']},surface:{color:['baseColor','baseColorIntensity'],roughness:['roughness'],metalness:['metallic'],specularIntensity:['specularIntensity'],emissive:['emissiveColor','emissiveIntensity'],side:['backFaceCulling'],alphaTest:['alphaTest']}},
+ silhouette:{composite:{ink:['outlineColor'],stepUV:['outlinePixels']}},
+ 'builtin-standard':{surface:{tint:['baseColor','baseColorIntensity'],uvTransform:['uvScaleOffset'],roughness:['roughness'],metallic:['metallic'],specularIntensity:['specularIntensity'],alphaCutoff:['alphaTest']}},
+ ocean:{surface:{waterColor:['color'],waterAlpha:['color'],foamScale:['foamScale'],foamSpeed:['foamSpeed'],foamRange:['foamRange'],distortion:['distortion'],causticStrength:['causticStrength'],causticScale:['causticScale'],causticSpeed:['causticSpeed'],causticDispersion:['causticDispersion'],causticColor:['causticColor']}},
+ glow:{surface:{baseColor:['baseColor'],rimColor:['rimColor'],centerColor:['centerColor'],rimIntensity:['rimIntensity'],rimPower:['rimPower'],opacity:['opacity']}},
+ toon:{surface:{lightDirection:['lightDirection'],bands:['thresholds'],palette:['palette'],angles:['hatchAngles'],waveScale:['waveScale'],waveThreshold:['waveThreshold'],multiplyFactor:['multiplyFactor']}},
+ 'iridescent-metal':{surface:{metal:['metallic'],size:['specularSize','specularDivisor'],rough:['specularRoughness'],scale:['reflectionVoronoi.scale'],contrast:['reflectionContrast'],brightness:['reflectionBrightness'],level:['reflectionHSV.2']}},
+ 'custom-surface':{surface:{surfaceAmount:['amount']}}
+};
+function pickEffectParameters(parameters,passes){
+ const selected={};
+ for(const pass of passes)for(const paths of Object.values(pass.bindings))for(const path of paths){
+   const keys=path.split('.');
+   let source=parameters,target=selected;
+   for(let index=0;index<keys.length;index++){
+     const key=keys[index];
+     if(source?.[key]===undefined)break;
+     if(index===keys.length-1){target[key]=source[key];break;}
+     if(Array.isArray(source[key])){
+       target[key]??=Array(source[key].length).fill(null);
+     }else target[key]??={};
+     target=target[key];source=source[key];
+   }
+ }
+ return selected;
+}
+function effectManifest(kind,data,parameters,resources,passes,requirements){
+ const paths=new Set(passes.flatMap(pass=>pass.resources));
+ return {schemaVersion:1,kind,effect:{id:data.template??data.id,version:data.templateVersion??1,
+   title:data.title,description:data.description,variant:data.variant,presetId:data.id},
+   parameters,resources:Object.fromEntries(Object.entries(resources).filter(([key])=>paths.has(key))),
+   passes,requirements};
+}
 function materialZip(data){
   const {zipSync,strToU8}=AtlasArchive;
   const manifest=structuredClone(data), files={}, references={};
@@ -4570,6 +4611,7 @@ function materialZip(data){
       planeBorderScaleFactor:.034,planeBorderOffset:-.003};
   }
   if(manifest.template==='builtin-standard')manifest.shader={...standardShader};
+  if(manifest.template==='custom-surface')manifest.shader=customSurfaceSources(manifest.expression);
   if(manifest.template==='ocean')manifest.shader={vertex:fd,fragment:md};
   if(manifest.template==='iridescent-metal')manifest.shader={...metalShader};
   if(atlasRenderGuides[manifest.template]){
@@ -4586,12 +4628,43 @@ function materialZip(data){
   }
   if(manifest.shader&&!Object.keys(manifest.shader).length)delete manifest.shader;
   if(manifest.assets&&!Object.keys(manifest.assets).length)delete manifest.assets;
-  files['material.json']=strToU8(JSON.stringify({...manifest,packageVersion:1,files:references},null,2)+'\n');
+  const template=manifest.template;
+  const resources={...references.shader};
+  if(references.albedo)resources.albedo=references.albedo;
+  for(const [name,path] of Object.entries(references.assets??{}))resources[name]=path;
+  if(manifest.preview){
+    for(const [stage,extension] of [['html','html'],['css','css'],['js','js']]){
+      const path='preview/index.'+extension;
+      resources['preview-'+stage]=path;
+      files[path]=strToU8(manifest.preview[stage]);
+    }
+  }
+  const bindings=manifest.preview?{surface:{integrationParameters:Object.keys(manifest.integration?.parameters??{})}}:effectBindings[template]??{};
+  const passes=[];
+  if(template==='silhouette'){
+    passes.push({id:'mask',resources:[],bindings:{},output:'runtime:mask',state:{clear:'black',objectColor:'white'}});
+    passes.push({id:'composite',resources:['vertex','fragment'],bindings:bindings.composite,
+      inputs:['runtime:mask'],state:{blend:'alpha',depthTest:false,depthWrite:false}});
+  }else if(template==='outline'){
+    passes.push({id:'surface',resources:[],bindings:bindings.surface});
+    passes.push({id:'shell',resources:['vertex','fragment'],bindings:bindings.shell,state:manifest.renderSettings});
+  }else{
+    passes.push({id:manifest.preview?'independent-preview':'surface',resources:Object.keys(resources),bindings:bindings.surface??{}});
+  }
+  const parameters=manifest.preview?(manifest.integration?.parameters??{}):pickEffectParameters(manifest.parameters??{},passes);
+  // Keep vector slots readable and round-trippable for the metal HSV binding.
+  if(parameters.reflectionHSV)parameters.reflectionHSV=parameters.reflectionHSV.map(value=>value??0);
+  const output=effectManifest('material',manifest,parameters,resources,passes,{
+    guide:manifest.renderGuide??manifest.application,expression:manifest.expression,
+    ...(manifest.preview&&{integration:manifest.integration})
+  });
+  for(const path of Object.keys(files))if(!Object.values(output.resources).includes(path))delete files[path];
+  files['manifest.json']=strToU8(JSON.stringify(output,null,2)+'\n');
   return new Blob([zipSync(files)],{type:'application/zip'});
 }
 
 const sceneShaders={"ShadowMap": {"shader/depth.frag.glsl": "void main(){gl_FragColor=vec4(1.);}\n", "shader/depth.vert.glsl": "void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}\n", "shader/lighting.frag.glsl": "uniform sampler2D shadowDepth;\nuniform vec3 sky, ground, sunColor, sunDirection, baseColor;\nuniform int pcfRadius;\nuniform float ambientIntensity, sunIntensity, shadowStrength, bias, normalBias, shadowDistance;\nuniform vec2 shadowTexel;\nvarying vec3 worldPosition, worldNormal;\nvarying vec4 shadowPosition;\nfloat shadow(vec3 n){\n  vec3 p=shadowPosition.xyz/shadowPosition.w*.5+.5;\n  if(distance(cameraPosition,worldPosition)>shadowDistance||any(lessThan(p,vec3(0.)))||any(greaterThan(p,vec3(1.))))return 1.;\n  float sum=0., samples=0.;\n  float depth=p.z-bias-normalBias*(1.-max(dot(n,sunDirection),0.));\n  for(int x=-2;x<=2;++x)for(int y=-2;y<=2;++y){\n    if(abs(float(x))>float(pcfRadius)||abs(float(y))>float(pcfRadius))continue;\n    samples+=1.;\n    float sampleDepth=texture2D(shadowDepth,p.xy+vec2(float(x),float(y))*shadowTexel).r;\n    sum+=step(depth,sampleDepth);\n  }\n  return mix(1.,sum/samples,shadowStrength);\n}\nvoid main(){\n  vec3 n=normalize(worldNormal);\n  vec3 ambient=mix(ground,sky,n.y*.5+.5)*ambientIntensity;\n  vec3 direct=sunColor*sunIntensity*max(dot(n,sunDirection),0.)*shadow(n);\n  gl_FragColor=vec4(baseColor*(ambient+direct),1.);\n  #include <colorspace_fragment>\n}\n", "shader/lighting.vert.glsl": "uniform mat4 lightVP;\nvarying vec3 worldPosition, worldNormal;\nvarying vec4 shadowPosition;\nvoid main(){\n  vec4 world=modelMatrix*vec4(position,1.);\n  worldPosition=world.xyz;\n  // Convert the inverse-transpose view-space normal back to world space.\n  worldNormal=transpose(mat3(viewMatrix))*normalMatrix*normal;\n  shadowPosition=lightVP*world;\n  gl_Position=projectionMatrix*viewMatrix*world;\n}\n"}, "Planar": {"shader/lighting.vert.glsl": "varying vec3 worldPosition, worldNormal;\nvoid main(){\n  vec4 world=modelMatrix*vec4(position,1.);\n  worldPosition=world.xyz;\n  // Convert the inverse-transpose view-space normal back to world space.\n  worldNormal=transpose(mat3(viewMatrix))*normalMatrix*normal;\n  gl_Position=projectionMatrix*viewMatrix*world;\n}", "shader/lighting.frag.glsl": "uniform vec3 sky, ground, sunColor, sunDirection, baseColor;\nuniform float ambientIntensity, sunIntensity;\nvarying vec3 worldPosition, worldNormal;\nvoid main(){\n  vec3 n=normalize(worldNormal);\n  vec3 ambient=mix(ground,sky,n.y*.5+.5)*ambientIntensity;\n  vec3 direct=sunColor*sunIntensity*max(dot(n,sunDirection),0.);\n  gl_FragColor=vec4(baseColor*(ambient+direct),1.);\n  #include <colorspace_fragment>\n}", "shader/planar.vert.glsl": "uniform vec3 projectionDirection;\nuniform float projectionHeight;\nvoid main(){\n  vec4 world=modelMatrix*vec4(position,1.);\n  world.xyz+=projectionDirection*((projectionHeight-world.y)/projectionDirection.y);\n  gl_Position=projectionMatrix*viewMatrix*world;\n}\n", "shader/planar.frag.glsl": "uniform vec4 shadowColor;\nvoid main(){\n  gl_FragColor=shadowColor;\n  #include <colorspace_fragment>\n}\n"}};
-const sceneCommonBindings={"color": "Decode sRGB hex to linear RGB. baseColor is supplied by each receiving material. This test shader uses opaque solid-color receivers.", "sun": "World Y-up. Direction toward light is [cos(elevation)*sin(azimuth), sin(elevation), cos(elevation)*cos(azimuth)]. Angles are degrees. sunIntensity = illuminance / 18000.", "ambient": "Set sky, ground and ambientIntensity from ambient. groundAlpha is preserved metadata and is unused in this implementation.", "host": "Supply Three.js ShaderMaterial built-ins or equivalent attributes, matrices and cameraPosition. Replace colorspace_fragment with equivalent output conversion when integrating elsewhere."};
+const sceneCommonBindings={"color": "Decode sRGB hex to linear RGB. baseColor is supplied by each receiving material. This test shader uses opaque solid-color receivers.", "sun": "World Y-up. Direction toward light is [cos(elevation)*sin(azimuth), sin(elevation), cos(elevation)*cos(azimuth)]. Angles are degrees. sunIntensity = illuminance / 18000.", "ambient": "Set sky, ground and ambientIntensity from ambient. ", "host": "Supply Three.js ShaderMaterial built-ins or equivalent attributes, matrices and cameraPosition. Replace colorspace_fragment with equivalent output conversion when integrating elsewhere."};
 function sceneZip(scene){
   const {zipSync,strToU8}=AtlasArchive;
   const shaders=sceneShaders[scene.parameters.shadows.type];
@@ -4607,7 +4680,32 @@ function sceneZip(scene){
       validation:'Compare at the same camera. Confirm the requested shadow mode is active, casters and receivers are bound, and the target renderer shows the effect. Report missing capabilities before substituting a different algorithm.'
     }
   };
-  files['scene.json']=strToU8(JSON.stringify({...scene,packageVersion:1,implementation},null,2)+'\n');
+  const {enabled,type}=scene.parameters.shadows;
+  const lightBindings={
+    sky:['ambient.skyColor'],ground:['ambient.groundColor'],ambientIntensity:['ambient.intensity'],
+    sunColor:['directional.color'],sunIntensity:['directional.illuminance'],
+    sunDirection:['directional.azimuth','directional.elevation']
+  };
+  const resources=Object.fromEntries(Object.keys(shaders).map(path=>[path.slice(7,-5),path]));
+  const passes=[];
+  if(enabled&&shadowMap){
+    passes.push({id:'shadow-depth',resources:['depth.vert','depth.frag'],bindings:{resolution:['shadows.resolution']},
+      output:'runtime:shadowDepth'});
+    Object.assign(lightBindings,{pcfRadius:['shadows.pcf'],shadowTexel:['shadows.resolution'],
+      shadowStrength:['shadows.saturation'],bias:['shadows.bias'],normalBias:['shadows.normalBias'],shadowDistance:['shadows.distance']});
+  }
+  if(!enabled){
+    for(const [path,source] of Object.entries(sceneShaders.Planar))if(path.includes('/lighting.'))files[path]=strToU8(source);
+  }
+  passes.push({id:'lighting',resources:['lighting.vert','lighting.frag'],bindings:lightBindings,
+    ...(enabled&&shadowMap&&{inputs:['runtime:shadowDepth']})});
+  if(enabled&&!shadowMap)passes.push({id:'planar-shadow',resources:['planar.vert','planar.frag'],bindings:{
+    projectionDirection:['shadows.direction'],projectionHeight:['shadows.planeHeight','shadows.offset'],
+    shadowColor:['shadows.color','shadows.alpha','shadows.saturation']}});
+  const output=effectManifest('scene',scene,pickEffectParameters(scene.parameters,passes),resources,passes,
+    {shadowMode:type,shadowsEnabled:enabled,guide:{...implementation.binding,...(!enabled&&{shadows:'Shadows disabled; draw only the lighting pass.'})}});
+  for(const path of Object.keys(files))if(!Object.values(output.resources).includes(path))delete files[path];
+  files['manifest.json']=strToU8(JSON.stringify(output,null,2)+'\n');
   return new Blob([zipSync(files)],{type:'application/zip'});
 }
 async function readPresetFile(file){
@@ -4620,8 +4718,49 @@ async function readPresetFile(file){
   const files=unzipSync(new Uint8Array(await file.arrayBuffer()),{filter(entry){
     total+=entry.originalSize;
     if(++count>40||total>4194304)throw Error('材质包解压后超过大小或文件数量限制。');
-    return /^((?:material|scene)\.json|textures\/[a-z0-9-]+\.(png|jpg|jpeg|webp|gif|avif))$/i.test(entry.name);
+    return /^((?:manifest|material|scene)\.json|shader\/[a-z0-9.-]+\.glsl|preview\/index\.(?:html|css|js)|textures\/[a-z0-9-]+\.(png|jpg|jpeg|webp|gif|avif))$/i.test(entry.name);
   }});
+  function image(path){
+    const match=typeof path==='string'&&/^textures\/[a-z0-9-]+\.(png|jpe?g|webp|gif|avif)$/i.exec(path);
+    const bytes=match&&Object.hasOwn(files,path)&&files[path];
+    if(!bytes?.length)throw Error('材质包缺少引用的贴图。');
+    const ext=match[1].toLowerCase();
+    let binary='';
+    for(let offset=0;offset<bytes.length;offset+=8192)binary+=String.fromCharCode(...bytes.subarray(offset,offset+8192));
+    return 'data:image/'+(ext==='jpg'?'jpeg':ext)+';base64,'+btoa(binary);
+  }
+  if(files['manifest.json']){
+    if(files['material.json']||files['scene.json'])throw Error('ZIP 内只能包含一份预设清单。');
+    const manifest=JSON.parse(strFromU8(files['manifest.json']));
+    const {kind,effect,parameters,requirements,resources,passes}=manifest??{};
+    if(manifest?.schemaVersion!==1||!['material','scene'].includes(kind)||!effect||!parameters||
+       !requirements||!resources||!Array.isArray(passes))throw Error('预设清单无效。');
+    for(const path of Object.values(resources)){
+      if(typeof path!=='string'||!Object.hasOwn(files,path))throw Error('预设包缺少引用的资源。');
+    }
+    for(const pass of passes){
+      if(!Array.isArray(pass?.resources)||pass.resources.some(key=>!Object.hasOwn(resources,key)))
+        throw Error('绘制步骤引用了未声明的资源。');
+    }
+    const info={title:effect.title,description:effect.description,id:effect.presetId};
+    if(kind==='scene'){
+      const values=structuredClone(parameters);
+      const defaults=structuredClone(Bi[0].values);
+      values.shadows={...defaults.shadows,...values.shadows,type:requirements.shadowMode,enabled:requirements.shadowsEnabled};
+      return {format:'scene-atlas-preset',version:1,...info,parameters:values};
+    }
+    if(resources['preview-html']){
+      const preview=Object.fromEntries(['html','css','js'].map(stage=>[stage,strFromU8(files[resources['preview-'+stage]])]));
+      return {format:'scene-atlas-material',version:2,...info,preview,integration:requirements.integration??{}};
+    }
+    const restored=structuredClone(parameters);
+    if(effect.id==='iridescent-metal'&&restored.reflectionHSV){
+      restored.reflectionHSV=restored.reflectionHSV.map((value,index)=>value??[0,0,.37][index]);
+    }
+    return {format:'scene-atlas-material',version:2,...info,template:effect.id,templateVersion:effect.version,
+      variant:effect.variant,parameters:restored,...(resources.albedo&&{albedo:image(resources.albedo)}),
+      ...(requirements.expression&&{expression:requirements.expression})};
+  }
   if(files['scene.json']){
     if(files['material.json'])throw Error('请选择只包含一种预设的 ZIP。');
     const preset=JSON.parse(strFromU8(files['scene.json']));
@@ -4634,15 +4773,6 @@ async function readPresetFile(file){
   const material=JSON.parse(strFromU8(files['material.json']));
   if(material?.format!=='scene-atlas-material'||material.packageVersion!==1)
     throw Error('请选择图鉴导出的材质 ZIP。');
-  function image(path){
-    const match=typeof path==='string'&&/^textures\/[a-z0-9-]+\.(png|jpe?g|webp|gif|avif)$/i.exec(path);
-    const bytes=match&&Object.hasOwn(files,path)&&files[path];
-    if(!bytes?.length)throw Error('材质包缺少引用的贴图。');
-    const ext=match[1].toLowerCase();
-    let binary='';
-    for(let offset=0;offset<bytes.length;offset+=8192)binary+=String.fromCharCode(...bytes.subarray(offset,offset+8192));
-    return 'data:image/'+(ext==='jpg'?'jpeg':ext)+';base64,'+btoa(binary);
-  }
   if(material.files?.albedo)material.albedo=image(material.files.albedo);
   delete material.files;
   delete material.packageVersion;
