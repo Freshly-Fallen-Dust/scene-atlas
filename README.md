@@ -55,7 +55,7 @@ npx wrangler deploy
 
 ## 材质包
 
-卡片和材质编辑器导出 `.material.zip`。上传入口可读取新版材质 ZIP、旧版材质 JSON 与场景 JSON。预览复用图鉴内置模板或原独立演示。ZIP 中的着色器和接入脚本供下游项目使用，上传时由图鉴复用站内已有的模板实现（客户端解包后把 `textures/` 还原成 `albedo` data URL，再按普通材质预设提交，服务端结构不变）。
+卡片和材质编辑器导出 `.material.zip`。上传入口可读取新版材质 ZIP、旧版材质 JSON 与场景 JSON。预览复用图鉴内置模板或原独立演示。ZIP 里只保留还原观感所需的内容：`material.json`（含 `packageVersion:1`、`files` 引用、`renderGuide` 文本）、`textures/`、`shader/vertex.glsl` 与 `shader/fragment.glsl`（outline / ocean / iridescent-metal 三种模板）。引擎接入脚本（`integration/`）不再打包，manifest 里的 `engines` / `engineIntegration` 也会被剔除。上传时客户端解包并把 `textures/` 还原成 data URL 后，按普通材质预设提交，服务端结构不变。
 
 ## 本地验收
 
