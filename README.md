@@ -2,21 +2,25 @@
 
 线上地址（Cloudflare，免费，无需绑卡）：**https://scene-atlas.chj764466.workers.dev**
 
-访客可以浏览、编辑、下载和提交预设；维护者用维护口令登录审核队列，通过后进入公开目录。
+访客可以浏览（只能看到已通过）、编辑、下载和提交预设；维护者用维护口令登录审核队列，查看待审与驳回原因。内置模板预览不执行上传包里的 GLSL，导出 Shader 的最终效果请在目标项目验证。
 
 ## 目录结构
 
 ```
-public/index.html      自包含单页（1.49 MB，无外链脚本）
-public/_headers        静态资源安全响应头
-worker.mjs             Cloudflare Worker：/api/* 全部接口
-migrations/*.sql       D1 表结构
-wrangler.jsonc         Workers + D1 绑定
-server.mjs             Node 版同构服务（Render 用）
-render.yaml            Render Blueprint（付费 Starter + 1 GB 磁盘）
+public/index.html           单页（约 1.56 MB）
+public/standard-textures.js 内置模板贴图（4.4 MB，页面通过 <script> 引入）
+public/_headers             静态资源安全响应头
+worker.mjs                  Cloudflare Worker：/api/* 全部接口
+material-package.js         预设校验入口（Worker 与 Node 共用）
+material-fields.js          模板材质参数字段校验（按模板收窄必填字段与取值范围）
+preset-schema.mjs / presets.js  场景参数抽取
+migrations/*.sql            D1 表结构
+wrangler.jsonc              Workers + D1 绑定
+server.mjs                  Node 版同构服务（Render 用，SQLite 存储）
+render.yaml                 Render Blueprint（付费 Starter + 1 GB 磁盘）
 ```
 
-静态页面由 Cloudflare Static Assets 直接返回（不占 Worker 请求额度），`/api/*` 才进 Worker；D1 是 SQLite，数据强一致、跨实例不丢。
+静态页面与贴图脚本由 Cloudflare Static Assets 直接返回（不占 Worker 请求额度），`/api/*` 才进 Worker；D1 是 SQLite，数据强一致、跨实例不丢。
 
 ## 方式 A · Cloudflare Workers + D1（推荐，当前线上）
 
@@ -33,25 +37,26 @@ npx wrangler secret put SCENE_REVIEW_TOKEN  # 至少 24 字符的维护口令
 npx wrangler deploy
 ```
 
-日常更新：改 `public/index.html` 后 `npx wrangler deploy`；改表结构就往 `migrations/` 加 `0002_*.sql` 再 `migrations apply --remote`。
+日常更新：改 `public/` 下文件后 `npx wrangler deploy`；改表结构就往 `migrations/` 加 `0002_*.sql` 再 `migrations apply --remote`。
 
 ## 方式 B · Render（需要 Starter 实例 + 持久磁盘，付费）
 
-1. 仓库根目录已带 `render.yaml`，在 Render Dashboard 选 New → Blueprint 连接本仓库。
+1. 仓库根目录已带 `render.yaml`，在 Render Dashboard 选 New → Blueprint 连接本仓库（要求 Node ≥22.13，`render.yaml` 指定 Node 24）。
 2. 确认 Starter 服务和 1 GB 持久磁盘的费用，设置 `SCENE_REVIEW_TOKEN`（≥24 字符），再部署。
-3. Render Free 计划没有持久磁盘，服务休眠/重启会清空 `submissions.json`，不适合正式使用。
+3. 新版 `server.mjs` 首次启动会把已有 `submissions.json` 迁移到同目录的 `submissions.json.sqlite`（原 JSON 保留），之后只读写 SQLite。备份请用 SQLite backup 或停服后复制数据库及 WAL 文件。
 
 ## 接口
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| GET | `/api/submissions` | 返回 `{reviewer, entries}`，条目含 `id/status/preset` |
+| GET | `/api/submissions?status=approved\|pending\|rejected&before=<id>` | 分页列表（按 id 倒序、每页 20 条），返回 `{reviewer, entries:[{id,status,title,description,kind,reason?}], next}`；不传 status 默认 `approved`。访客读非 approved 返回 403「需要维护者权限。」 |
+| GET | `/api/submissions/<id>` | 详情 `{preset}`；已通过条目任何人可读，待审/驳回仅维护者，否则 404「预设不存在。」 |
 | POST | `/api/submissions` | 访客提交，校验后入库为 `pending`，返回 `{id}` |
 | POST | `/api/login` | 维护口令换签名 cookie（8 小时，退出即吊销全部会话） |
 | POST | `/api/logout` | 清 cookie 并自增会话 epoch |
 | POST | `/api/review` | 维护者通过/驳回，`{id, status, reason?}` |
 
-约束：仅接受 `application/json`、请求体 ≤4 MiB、跨站 POST 直接 403。
+约束：仅接受 `application/json`、请求 JSON 文本 ≤4 MiB、跨站 POST 直接 403、列表摘要不含 preset 正文。
 
 ## 材质包 / 场景包（统一清单）
 
@@ -61,12 +66,16 @@ npx wrangler deploy
 - 自带演示的材质保留作者提供的 `preview/index.html|css|js` 与 `requirements.integration`；
 - 图鉴使用站内模板预览内置效果；`engines` / `engineIntegration` 不再打包。
 
-上传入口兼容新版 `manifest.json`、旧版 `scene.json` / `material.json` 与旧版裸 JSON。客户端解包后还原成旧结构（`template` + `parameters` + `albedo` data URL 等）再按普通预设提交，服务端结构不变。同一个 ZIP 里出现多份清单会被拒绝；单个 ZIP ≤4 MiB、解压后 ≤4 MiB 且 ≤40 个文件。
+模板材质的参数现在按模板字段校验（`material-fields.js`）：缺字段、类型不对或越界会返回 400「材质参数缺失或无效：<字段>」；独立材质包与自定义表面的规则不变。
+
+`builtin-standard` 新增多套内置贴图变体（grass / leather / road-surface / snow-surface / blue-stone / corrosion / beige-tile，连同原有 white / dimian / heisedimian / roadfloorturn_roadfloorturn_color）；其中 leather 带粗糙度贴图。支持 `roughnessMap`：导出时写入 `textures/roughness.*`，作为 `resources.roughnessMap` 引用并在标准着色器里启用；上传复传时从包内回填。
+
+上传入口兼容新版 `manifest.json`、旧版 `scene.json` / `material.json` 与旧版裸 JSON。客户端解包后还原成旧结构（`template` + `parameters` + `albedo`/`roughnessMap` data URL 等）再按普通预设提交，服务端结构不变。同一个 ZIP 里出现多份清单会被拒绝；单个 ZIP ≤4 MiB、解压后 ≤4 MiB 且 ≤40 个文件。
 
 ## 本地验收
 
 ```bash
-node ../_scene-atlas-verify/cf-node-server.mjs   # 用内存 D1 跑 Worker 逻辑
-node ../_scene-atlas-verify/acceptance.mjs       # 23 项用例（BASE 指向本地或线上）
-node ../scene-atlas-deploy/live-check.mjs https://<域名>  # 线上 9 项体检
+node ../_scene-atlas-verify/cf-node-server.mjs   # 用内存 D1 跑 Worker 逻辑（8792 端口）
+node ../_scene-atlas-verify/acceptance.mjs       # 35 项用例（BASE 指向本地或线上）
+node ../scene-atlas-deploy/live-check.mjs https://<域名>  # 线上 10 项体检
 ```

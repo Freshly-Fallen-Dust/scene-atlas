@@ -1,5 +1,5 @@
-import { createServer } from 'node:http';
-import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
+﻿import { createServer } from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { resolve, dirname, extname } from 'node:path';
 import { validateSubmission } from './material-package.js';
@@ -9,22 +9,22 @@ const secret=process.env.SCENE_REVIEW_TOKEN;
 if(secret&&secret.length<24)throw Error('SCENE_REVIEW_TOKEN must have at least 24 characters.');
 const sessions=new Map();
 const errors=(status,message)=>Object.assign(Error(message),{status});
-let queue=Promise.resolve();
-async function rows(){
-  try{return JSON.parse(await readFile(store,'utf8'));}
-  catch(error){if(error.code==='ENOENT')return [];throw error;}
+await mkdir(dirname(store),{recursive:true});
+const {DatabaseSync}=await import('node:sqlite');
+const db=new DatabaseSync(store+'.sqlite');
+db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS entries(id INTEGER PRIMARY KEY,status TEXT,title TEXT,description TEXT,kind TEXT,reason TEXT,preset TEXT); CREATE INDEX IF NOT EXISTS status_page ON entries(status,id); CREATE TABLE IF NOT EXISTS migrations(id INTEGER PRIMARY KEY)');
+const insert=db.prepare('INSERT INTO entries(id,status,title,description,kind,reason,preset) VALUES(?,?,?,?,?,?,?)');
+function save(id,status,preset,reason=null){
+  return insert.run(id,status,preset.title,preset.description,preset.format==='scene-atlas-material'?'material':'scene',reason,JSON.stringify(preset));
 }
-function write(change){
-  const operation=queue.then(async()=>{
-    const data=await rows();
-    const result=change(data);
-    await mkdir(dirname(store),{recursive:true});
-    await writeFile(store+'.tmp',JSON.stringify(data),{mode:0o600});
-    await rename(store+'.tmp',store);
-    return result;
-  });
-  queue=operation.catch(()=>{});
-  return operation;
+if(!db.prepare('SELECT id FROM migrations WHERE id=1').get()){
+  let previous=[];
+  try{previous=JSON.parse(await readFile(store,'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
+  db.exec('BEGIN IMMEDIATE');
+  try{
+    for(const row of previous)save(row.id,row.status,row.preset,row.reason);
+    db.exec('INSERT INTO migrations VALUES(1); COMMIT');
+  }catch(error){db.exec('ROLLBACK');throw error;}
 }
 async function body(req){
   if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))throw errors(415,'仅接受 JSON。');
@@ -38,7 +38,7 @@ async function body(req){
   try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}
   catch{throw errors(400,'JSON 格式无效。');}
 }
-const paths=new Set(['index.html','style.css','app.js','presets.js','preview.js','submissions.js','preset-schema.mjs','catalog.js','materials.js','water-maps.js','suzanne.js','material-package.js','package-preview.js','vendor/three.js','vendor/OrbitControls.js','vendor/scene-atlas-cjk.woff2']);
+const paths=new Set(['index.html','standard-textures.js','style.css','app.js','presets.js','preview.js','submissions.js','preset-schema.mjs','catalog.js','materials.js','water-maps.js','suzanne.js','material-package.js','material-fields.js','package-preview.js','vendor/three.js','vendor/OrbitControls.js','vendor/scene-atlas-cjk.woff2']);
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.woff2':'font/woff2','.webp':'image/webp'};
 const server=createServer(async(req,res)=>{
   const json=(status,data)=>res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}).end(JSON.stringify(data));
@@ -48,7 +48,21 @@ const server=createServer(async(req,res)=>{
     const key=req.headers.cookie?.match(/(?:^|;\s*)scene_review=([a-f0-9]{64})(?:;|$)/)?.[1];
     const reviewer=(sessions.get(key)||0)>Date.now();
     if(url.pathname.startsWith('/api/')){
-      if(req.method==='GET'&&url.pathname==='/api/submissions')return json(200,{reviewer,entries:await rows()});
+      if(req.method==='GET'&&url.pathname==='/api/submissions'){
+        const status=url.searchParams.get('status')||'approved';
+        if(!['approved','pending','rejected'].includes(status))throw errors(400,'审核状态无效。');
+        if(status!=='approved'&&!reviewer)throw errors(403,'需要维护者权限。');
+        const before=Number(url.searchParams.get('before')??Number.MAX_SAFE_INTEGER);
+        if(!Number.isSafeInteger(before)||before<=0)throw errors(400,'分页位置无效。');
+        const entries=db.prepare('SELECT id,status,title,description,kind,reason FROM entries WHERE status=? AND id<? ORDER BY id DESC LIMIT 21').all(status,before);
+        const more=entries.length>20;
+        return json(200,{reviewer,entries:entries.slice(0,20),next:more?entries[19].id:null});
+      }
+      if(req.method==='GET'&&/^\/api\/submissions\/\d+$/.test(url.pathname)){
+        const row=db.prepare('SELECT status,preset FROM entries WHERE id=?').get(Number(url.pathname.split('/').pop()));
+        if(!row||(row.status!=='approved'&&!reviewer))throw errors(404,'预设不存在。');
+        return json(200,{preset:JSON.parse(row.preset)});
+      }
       if(req.method!=='POST')throw errors(404,'接口不存在。');
       if(req.headers['sec-fetch-site']==='cross-site')throw errors(403,'请从本站提交。');
       const data=await body(req);
@@ -56,11 +70,7 @@ const server=createServer(async(req,res)=>{
         case '/api/submissions':{
           let preset;
           try{preset=validateSubmission(data);}catch(error){throw errors(400,error.message);}
-          const id=await write(entries=>{
-            const id=Math.max(0,...entries.map(row=>row.id))+1;
-            entries.push({id,status:'pending',preset});
-            return id;
-          });
+          const id=Number(save(null,'pending',preset).lastInsertRowid);
           return json(201,{id});
         }
         case '/api/login':{
@@ -80,12 +90,9 @@ const server=createServer(async(req,res)=>{
         case '/api/review':
           if(!reviewer)throw errors(403,'需要维护者权限。');
           if(!['approved','rejected'].includes(data?.status)||!Number.isSafeInteger(data?.id))throw errors(400,'审核状态无效。');
-          await write(entries=>{
-            const row=entries.find(entry=>entry.id===data.id);
-            if(!row||row.status!=='pending')throw errors(409,'该预设已处理或不存在。');
-            row.status=data.status;
-            if(row.status==='rejected'&&typeof data.reason==='string')row.reason=data.reason.trim().slice(0,200);
-          });
+          const reason=data.status==='rejected'&&typeof data.reason==='string'?data.reason.trim().slice(0,200):null;
+          if(!db.prepare("UPDATE entries SET status=?,reason=? WHERE id=? AND status='pending'").run(data.status,reason,data.id).changes)
+            throw errors(409,'该预设已处理或不存在。');
           return json(200,{ok:true});
         default:throw errors(404,'接口不存在。');
       }
@@ -98,6 +105,7 @@ const server=createServer(async(req,res)=>{
     catch{file=await readFile(new URL(path,import.meta.url));}
     res.writeHead(200,{'content-type':mime[extname(path)],'content-length':file.length}).end(req.method==='HEAD'?undefined:file);
   }catch(error){
+    if(error.code==='ENOENT')error=errors(404,'文件不存在。');
     if(!error.status)console.error(error);
     json(error.status||500,{error:error.status?error.message:'服务暂时不可用。'});
   }

@@ -3,6 +3,7 @@ import { validateSubmission } from './material-package.js';
 const MAX_BODY = 4194304;
 const COOKIE = 'scene_review';
 const SESSION_MS = 8 * 60 * 60 * 1000;
+const PAGE_SIZE = 20;
 const enc = (s) => new TextEncoder().encode(s);
 const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 
@@ -60,14 +61,28 @@ async function readJson(request) {
   }
 }
 
-async function entries(db) {
-  const { results } = await db.prepare('SELECT id, status, preset, reason FROM submissions ORDER BY id').all();
-  return (results || []).map((row) => ({
+function summary(row) {
+  const preset = JSON.parse(row.preset);
+  return {
     id: row.id,
     status: row.status,
-    preset: JSON.parse(row.preset),
+    title: preset.title,
+    description: preset.description,
+    kind: preset.format === 'scene-atlas-material' ? 'material' : 'scene',
     ...(row.reason ? { reason: row.reason } : {})
-  }));
+  };
+}
+
+async function page(db, status, before) {
+  const { results } = await db.prepare('SELECT id, status, preset, reason FROM submissions WHERE status = ? AND id < ? ORDER BY id DESC LIMIT 21')
+    .bind(status, before)
+    .all();
+  return (results || []).map(summary);
+}
+
+async function presetById(db, id) {
+  const row = await db.prepare('SELECT status, preset FROM submissions WHERE id = ?').bind(id).first();
+  return row || null;
 }
 
 export default {
@@ -77,7 +92,22 @@ export default {
     try {
       if (!url.pathname.startsWith('/api/')) return json(404, { error: '页面不存在。' });
       if (request.method === 'GET' && url.pathname === '/api/submissions') {
-        return json(200, { reviewer: await isReviewer(request, env), entries: await entries(env.DB) });
+        const status = url.searchParams.get('status') || 'approved';
+        if (!['approved', 'pending', 'rejected'].includes(status)) throw fail(400, '审核状态无效。');
+        const reviewer = await isReviewer(request, env);
+        if (status !== 'approved' && !reviewer) throw fail(403, '需要维护者权限。');
+        const before = Number(url.searchParams.get('before') ?? Number.MAX_SAFE_INTEGER);
+        if (!Number.isSafeInteger(before) || before <= 0) throw fail(400, '分页位置无效。');
+        const entries = await page(env.DB, status, before);
+        const more = entries.length > PAGE_SIZE;
+        return json(200, { reviewer, entries: entries.slice(0, PAGE_SIZE), next: more ? entries[PAGE_SIZE - 1].id : null });
+      }
+      if (request.method === 'GET' && /^\/api\/submissions\/\d+$/.test(url.pathname)) {
+        const id = Number(url.pathname.split('/').pop());
+        const row = await presetById(env.DB, id);
+        const reviewer = await isReviewer(request, env);
+        if (!row || (row.status !== 'approved' && !reviewer)) throw fail(404, '预设不存在。');
+        return json(200, { preset: JSON.parse(row.preset) });
       }
       if (request.method !== 'POST') throw fail(404, '接口不存在。');
       if (request.headers.get('sec-fetch-site') === 'cross-site') throw fail(403, '请从本站提交。');

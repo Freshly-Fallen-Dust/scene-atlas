@@ -11,6 +11,8 @@ services:
       mountPath: /var/data
       sizeGB: 1
     envVars:
+      - key: NODE_VERSION
+        value: "24"
       - key: SCENE_BIND
         value: 0.0.0.0
       - key: SCENE_DATA_FILE

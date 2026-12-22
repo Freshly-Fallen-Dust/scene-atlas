@@ -2,6 +2,7 @@
   "name": "scene-atlas",
   "private": true,
   "type": "module",
+  "engines": { "node": ">=22.13.0" },
   "scripts": {
     "start": "node server.mjs",
     "dev": "wrangler dev --port 8788",
