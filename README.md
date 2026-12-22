@@ -77,5 +77,5 @@ npx wrangler deploy
 ```bash
 node ../_scene-atlas-verify/cf-node-server.mjs   # 用内存 D1 跑 Worker 逻辑（8792 端口）
 node ../_scene-atlas-verify/acceptance.mjs       # 35 项用例（BASE 指向本地或线上）
-node ../scene-atlas-deploy/live-check.mjs https://<域名>  # 线上 10 项体检
+node ../scene-atlas-deploy/live-check.mjs https://<域名>  # 线上 14 项体检
 ```
