@@ -54,6 +54,16 @@ function checkPresetFormat(input){
 }
 export function validateSubmission(input){
   checkPresetFormat(input);
+  function checkNested(value,depth=0){
+    if(!value||typeof value!=='object')return;
+    if(depth>48)throw Error('参数嵌套过深。');
+    for(const [key,child] of Object.entries(value)){
+      if(!Array.isArray(value)&&(key.includes('.')||/^\d+$/.test(key)))throw Error('参数 '+key+' 必须使用嵌套对象或数组。');
+      checkNested(child,depth+1);
+    }
+  }
+  checkNested(input.parameters);
+  checkNested(input.integration?.parameters);
   if(input?.format==='scene-atlas-material'&&(input.version===1||(input.version===2&&input.template!==undefined)))return atlasBuiltIn(input);
   if(input?.format!=='scene-atlas-material')return validatePreset(input);
   const title=typeof input.title==='string'?input.title.trim():'';
