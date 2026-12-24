@@ -239,6 +239,14 @@ nav .tab.active{color:#182310;background:var(--green);border-color:var(--green)}
 <div class="hero-art" aria-hidden="true"><div class="hero-orbit"></div><div class="hero-tile"></div><div class="hero-stripe"></div></div>
 </section>
 <section id="browse" aria-labelledby="catalog-title"><div class="catalog-heading"><h2 id="catalog-title">预设目录</h2><p>内置效果使用站内模板预览；导出 Shader 的最终效果请在目标项目验证。</p></div>
+<details style="margin:12px 0;line-height:1.8"><summary style="cursor:pointer">接入规范 v2 · 查看游戏 HTML 配置格式</summary>最终 HTML 的 game-config 必须换行并使用两空格缩进，发布时也不能压成一行。受光材质应跟随场景灯光，缺少接口请先确认。以下为结构节选：<pre style="overflow:auto;padding:12px">{
+  "white": {
+    "parameters": {
+      "roughness": 0.85,
+      "metallic": 0
+    }
+  }
+}</pre></details>
 <details style="margin:12px 0 20px;line-height:1.8"><summary style="cursor:pointer">如何让 AI 使用预设 ZIP？</summary>将 ZIP 和目标项目一起交给 AI，附上这句话：<br>请读取 manifest.json 的 requirements.implementationRules，将预设以嵌套 JSON 接入唯一的 game-config 节点。保留原始 Shader、对象和数组，实际绑定参数，修改参数复测并报告结果。缺少接口请先告知。<br>网站检查清单结构、规则和资源引用，不代替目标游戏的渲染测试。缺少规则的旧版 manifest 请从新版网站重新导出。</details>
 <div class="catalog-filters" aria-label="预设分类"><button class="tab active" data-tab="catalog" aria-pressed="true">全部</button><button class="tab" data-tab="material" aria-pressed="false">材质</button><button class="tab" data-tab="scenes" aria-pressed="false">场景</button><div class="catalog-search"><label class="search-field"><span aria-hidden="true">⌕</span><input id="preset-search" type="search" placeholder="搜索名称、编号或来源" aria-label="搜索名称、编号或来源"></label><details class="catalog-filter"><summary>筛选 <strong id="filter-summary">全部</strong></summary><div class="filter-menu"><label><input type="checkbox" value="material" data-filter-category>材质</label><label><input type="checkbox" value="scene" data-filter-category>场景</label><hr><label><input id="approved-only" type="checkbox">审核入库</label><hr><button id="filter-clear" type="button">清除筛选</button></div></details></div></div>
 <p id="catalog-count" role="status"></p><p id="catalog-empty" role="status" hidden>没有找到匹配的预设。</p><div class="catalog-grid"><div id="material-cards"></div><div id="scene-cards"></div></div><button id="more-approved" hidden>更多已通过预设</button></section><section id="submit" class="workflow"><h2>上传预设<span>.</span></h2><p>选择场景 ZIP、材质 ZIP 或旧版预设 JSON，预览后提交审核。</p>
@@ -4584,10 +4592,14 @@ function pickEffectParameters(parameters,passes){
  return selected;
 }
 const atlasRules={
- version:1,configFormat:'nested-json',configElementId:'game-config',singleSourceOfTruth:true,
+ version:2,configFormat:'nested-json',configElementId:'game-config',singleSourceOfTruth:true,
+ prettyPrint:true,indentSpaces:2,allowMinification:false,
+ lighting:{source:'active-scene',scope:'lit-materials',allowHardcodedLights:false,onMissing:'report-and-stop'},
  preserveFieldNames:true,preserveHierarchy:true,preserveArrays:true,preserveShaderSource:true,
  allowFlattening:false,allowHardcodedOverrides:false,requireRuntimeBinding:true,requireValidation:true,
  instructions:[
+ '交付 HTML 源码中的 game-config 必须使用 JSON.stringify(config, null, 2) 等效的多行格式，开闭标签单独占行，每级缩进两个空格。发布压缩时排除此节点，禁止单行 JSON。',
+ '受光材质复用当前场景的环境光和方向光（应用灯光预设后以更新后的场景为准），同步方向、颜色和强度。禁止单独写死 keyDirection、keyRadiance、ambientRadiance 等值。无光照材质不强加灯光。缺少接口先报告并等待确认。',
  '最终 HTML 仅设一个 type="application/json"、id="game-config" 的 script 节点。根对象按唯一预设名存放清单，优先用 effect.presetId，其次 effect.id，重名须分配不同键。',
  '保留七个顶层字段及嵌套对象、数组、类型和字段名。禁止点号拼键或数字键替代数组；resources 中的文件名和 bindings 中的路径字符串保持原样。',
  '使用 JSON.parse 读取节点内容，按 passes 和 bindings 驱动实际渲染。不得用展示索引、独立 JS 配置、硬编码或重复副本代替或覆盖。独立预览参数以 parameters 为准。',
@@ -4595,6 +4607,8 @@ const atlasRules={
  '交付时报告配置节点、参数绑定位置、资源映射、实际测试结果与未验证项。不得将清单检查当作运行验证。'
  ],
  validation:{required:true,onFailure:'report-and-stop',checks:[
+ '重新读取发布后的 HTML 源码，检查 game-config 的实际换行和两空格缩进，不能以开发者工具格式化结果代替。',
+ '对受光材质改变场景主光与环境光，确认目标表面同步响应，再恢复原值。',
  '解析唯一配置节点，核对嵌套层级、数组、字段及类型。','核对资源可读取、Shader 实际编译并参与绘制、各 pass 输入输出正确。',
  '逐项核对启用参数的运行绑定和硬编码覆盖。','仅改 JSON 中的启用参数，重新加载，在同机位比较渲染结果并恢复测试值。']}
 };
@@ -4609,7 +4623,11 @@ function checkAtlasManifest(m,files){
  for(const k of ['parameters','effect','requirements','passes'])nested(m[k],k);
  function match(v,expected,path){if(obj(expected)&&obj(v)){for(const k of Object.keys(expected))match(v[k],expected[k],path+'.'+k);if(Object.keys(v).length===Object.keys(expected).length)return}
  if(JSON.stringify(v)!==JSON.stringify(expected))fail(path+' 缺失或与网站规则不一致，请重新导出。')}
- match(m.requirements.implementationRules,atlasRules,'requirements.implementationRules');
+ const rules=m.requirements.implementationRules;
+ if(rules?.version===1){
+   const {prettyPrint,indentSpaces,allowMinification,lighting,...legacy}=atlasRules;
+   match(rules,{...legacy,version:1,instructions:legacy.instructions.slice(2),validation:{...legacy.validation,checks:legacy.validation.checks.slice(2)}},'requirements.implementationRules');
+ }else match(rules,atlasRules,'requirements.implementationRules');
  if(m.kind==='scene'&&(!obj(m.parameters.ambient)||!obj(m.parameters.directional)||typeof m.requirements.shadowsEnabled!=='boolean'||!['ShadowMap','Planar'].includes(m.requirements.shadowMode)))fail('场景灯光或阴影结构不正确。');
  for(const [key,path] of Object.entries(m.resources))if(typeof path!=='string'||!Object.hasOwn(files,path)||(!files[path].length&&!key.startsWith('preview-')))fail('缺少资源 '+key);
  for(const p of m.passes){if(!obj(p)||typeof p.id!=='string'||!obj(p.bindings)||!Array.isArray(p.resources)||p.resources.some(k=>!Object.hasOwn(m.resources,k)))fail('绘制步骤或资源引用不正确。');

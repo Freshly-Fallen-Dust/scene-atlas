@@ -70,16 +70,18 @@ npx wrangler deploy
 
 `builtin-standard` 新增多套内置贴图变体（grass / leather / road-surface / snow-surface / blue-stone / corrosion / beige-tile，连同原有 white / dimian / heisedimian / roadfloorturn_roadfloorturn_color）；其中 leather 带粗糙度贴图。支持 `roughnessMap`：导出时写入 `textures/roughness.*`，作为 `resources.roughnessMap` 引用并在标准着色器里启用；上传复传时从包内回填。
 
-### requirements.implementationRules（v1）
+### requirements.implementationRules（v2）
 
-新版清单的 `requirements` 里都带 `implementationRules`（`version:1`、`configFormat:"nested-json"`、`configElementId:"game-config"`、`allowFlattening:false`、`preserveFieldNames / Hierarchy / Arrays / ShaderSource`、`requireRuntimeBinding:true`、`requireValidation:true`、5 条 `instructions`、`validation.required` 与 4 条 `checks`）。它规定接入目标项目时的硬性要求：
+新版清单的 `requirements` 里都带 `implementationRules`（`version:2`、`configFormat:"nested-json"`、`configElementId:"game-config"`、`singleSourceOfTruth:true`、`prettyPrint:true`、`indentSpaces:2`、`allowMinification:false`、`lighting:{source:"active-scene",scope:"lit-materials",allowHardcodedLights:false,onMissing:"report-and-stop"}`、`preserveFieldNames / Hierarchy / Arrays / ShaderSource`、`allowFlattening:false`、`allowHardcodedOverrides:false`、`requireRuntimeBinding:true`、`requireValidation:true`、7 条 `instructions`、`validation.required:true` 与 6 条 `checks`）。它规定接入目标项目时的硬性要求：
 
+- 最终 HTML 源码中的 `game-config` 必须等价于 `JSON.stringify(config, null, 2)`：多行、开闭标签单独占行、每级两空格缩进；发布压缩时排除该节点，禁止压成单行；
+- 受光材质复用当前场景的环境光与方向光（应用灯光预设后以更新后的场景为准），同步方向、颜色和强度；禁止写死 `keyDirection / keyRadiance / ambientRadiance`，无光照材质不强加灯光；
 - 最终 HTML 只能设一个 `type="application/json"`、`id="game-config"` 的 `<script>` 节点，根对象以预设名（优先 `effect.presetId`，其次 `effect.id`）为键；
 - 保留七个顶层字段、嵌套对象、数组、类型与字段名，禁止用点号拼键或数字键替代数组；
 - 用 `JSON.parse` 读取节点内容，按 `passes` 与 `bindings` 驱动实际渲染，不得用硬编码或副本覆盖；
 - 原样复用随包 Shader 与资源，只做必要的适配；交付时报告配置节点、绑定位置、资源映射与验证结果。
 
-前端在下载导出和上传回传时都会用 `checkAtlasManifest` 校验：顶层必须恰好七个键、`parameters` / `effect` / `requirements` / `passes` 中对象键不能含点号或纯数字、`passes[].bindings` 值必须为字符串路径数组、`passes[].resources` 必须已在 `resources` 声明、清单引用的资源必须在包内且非空（`preview-*` 允许空），并且 `requirements.implementationRules` 必须与网站规则完全一致。因此**缺少该字段的旧版 manifest 需用新版网站重新导出**；旧版 `scene.json` / `material.json` ZIP 与旧版裸 JSON 仍可提交。
+前端在下载导出和上传回传时都会用 `checkAtlasManifest` 校验：顶层必须恰好七个键、`parameters` / `effect` / `requirements` / `passes` 中对象键不能含点号或纯数字、`passes[].bindings` 值必须为字符串路径数组、`passes[].resources` 必须已在 `resources` 声明、清单引用的资源必须在包内且非空（`preview-*` 允许空），并且 `requirements.implementationRules` 必须与网站规则一致。导出固定写 v2；导入接受**规则完整的 v1 包**（按 v1 的 13 个字段 / 5 条 instructions / 4 条 checks 精确比对），导入后再导出会自动升级为 v2。缺少规则或规则被改动的旧 manifest 会报「预设校验：requirements.implementationRules 缺失或与网站规则不一致，请重新导出。」；旧版 `scene.json` / `material.json` ZIP 与旧版裸 JSON 仍可提交。
 
 上传入口兼容新版 `manifest.json`、旧版 `scene.json` / `material.json` 与旧版裸 JSON。客户端解包后还原成旧结构（`template` + `parameters` + `albedo`/`roughnessMap` data URL 等）再按普通预设提交，服务端结构不变；独立材质包还原时会把顶层 `parameters` 并回 `integration.parameters`。同一个 ZIP 里出现多份清单会被拒绝；单个 ZIP ≤4 MiB、解压后 ≤4 MiB 且 ≤40 个文件。
 
@@ -88,5 +90,5 @@ npx wrangler deploy
 ```bash
 node ../_scene-atlas-verify/cf-node-server.mjs   # 用内存 D1 跑 Worker 逻辑（8792 端口）
 node ../_scene-atlas-verify/acceptance.mjs       # 38 项用例（BASE 指向本地或线上）
-node ../scene-atlas-deploy/live-check.mjs https://<域名>  # 线上 15 项体检
+node ../scene-atlas-deploy/live-check.mjs https://<域名>  # 线上 16 项体检
 ```
