@@ -58,32 +58,30 @@ npx wrangler deploy
 
 约束：仅接受 `application/json`、请求 JSON 文本 ≤4 MiB、跨站 POST 直接 403、列表摘要不含 preset 正文。参数对象（`parameters` 与 `integration.parameters`）的键不能包含点号或纯数字，必须用嵌套对象 / 数组，嵌套深度 ≤48；否则返回 400「参数 … 必须使用嵌套对象或数组。」或「参数嵌套过深。」。
 
-## 材质包 / 场景包（统一清单）
+## 资产清单 v3（当前导出格式）
 
-卡片和材质编辑器导出 `.material.zip`，场景卡片与场景编辑页导出 `.scene.zip`。新版 ZIP 根目录放 `manifest.json`（`schemaVersion:1`、`kind: material|scene`、`effect`、`parameters`、`resources`、`passes`、`requirements`），资源由 `resources` 声明、被 `passes` 引用，文件放在 `shader/`、`textures/`、`preview/`。
+场景卡片与场景编辑页导出 `.scene.zip`，模板材质与自定义表面导出 `.material.zip`；**自带 `preview` 的独立演示材质改为下载 `.preview.json`**（不打包、不是可移植 Shader，上传仍按独立材质包 JSON 接收）。ZIP 根目录 `manifest.json` 使用 `schemaVersion:3`，**恰好 6 个顶层键**（没有 `passes`、`requirements`、`implementationRules`）：
 
-- 内置模板按绘制步骤（passes）保留参数与资源（如 outline 的 `surface` + `shell`，silhouette 的 `mask` + `composite`）；
-- 自带演示的材质保留作者提供的 `preview/index.html|css|js` 与 `requirements.integration`；
-- 图鉴使用站内模板预览内置效果；`engines` / `engineIntegration` 不再打包。
+- `schemaVersion`：固定为 `3`；
+- `kind`：`scene` 或 `material`；
+- `effect`：`{ id, title, variant? }`——场景固定 `id:"scene-lighting"`；材质为模板名（`builtin-standard` / `outline` / `silhouette` / `ocean` / `toon` / `glow` / `iridescent-metal` / `custom-surface`），仅带变体的模板多一个 `variant`；
+- `parameters`：只导出该资产实际用到的字段——场景为 `ambient`（3 项）+ `directional`（4 项）+ `shadows`（`enabled`、`type`，开启时再加 `saturation` 与模式对应字段）；材质为该模板在 `assetValues` 里的字段集合；
+- `resources`：逻辑名 → 包内路径——场景为 `lighting.vert|frag`（+ `depth.vert|frag` 或 `planar.vert|frag`）；材质为 `vertex` / `fragment`（+ `builtin-standard` 的 `albedo` / `roughnessMap`、`ocean` 的 `foam` / `distortion` / `caustics`、`custom-surface` 的 `expression`→`shader/expression.glsl`）；
+- `constraints`：约束说明字符串数组（由 kind + 模板 + 参数生成）——场景 2 条（+ 阴影开启时 1 条），材质按模板 1–2 条，写明目标项目要提供的输入与公式（如 tint = linear(baseColor.rgb/255) × baseColorIntensity、方向公式、sunIntensity = illuminance/18000、局部扩张 0.042 等）。材质与灯光是独立资产，不规定项目执行顺序。
+
+导出侧由 `readAsset` 自检：顶层恰好 6 键且 `schemaVersion=3`；`effect` 恰好 `{id,title}`（有变体才多 `variant`）；场景 `parameters` 三组恰好与模式匹配、材质参数恰好等于模板字段；`resources` 恰好是所需键、文件必须在包内且非空、路径必须是 `shader/<key>.glsl` 或 `textures/`，不能重复；`constraints` 必须与 `logicFor` 生成结果一致。任何不符报「资产字段或资源不匹配：<项>」，下载被拦下。
 
 模板材质的参数现在按模板字段校验（`material-fields.js`）：缺字段、类型不对或越界会返回 400「材质参数缺失或无效：<字段>」；独立材质包与自定义表面的规则不变。
 
 `builtin-standard` 新增多套内置贴图变体（grass / leather / road-surface / snow-surface / blue-stone / corrosion / beige-tile，连同原有 white / dimian / heisedimian / roadfloorturn_roadfloorturn_color）；其中 leather 带粗糙度贴图。支持 `roughnessMap`：导出时写入 `textures/roughness.*`，作为 `resources.roughnessMap` 引用并在标准着色器里启用；上传复传时从包内回填。
 
-### requirements.implementationRules（v2）
+### 旧版清单（schemaVersion 1，规则 v1 / v2）仅用于导入
 
-新版清单的 `requirements` 里都带 `implementationRules`（`version:2`、`configFormat:"nested-json"`、`configElementId:"game-config"`、`singleSourceOfTruth:true`、`prettyPrint:true`、`indentSpaces:2`、`allowMinification:false`、`lighting:{source:"active-scene",scope:"lit-materials",allowHardcodedLights:false,onMissing:"report-and-stop"}`、`preserveFieldNames / Hierarchy / Arrays / ShaderSource`、`allowFlattening:false`、`allowHardcodedOverrides:false`、`requireRuntimeBinding:true`、`requireValidation:true`、7 条 `instructions`、`validation.required:true` 与 6 条 `checks`）。它规定接入目标项目时的硬性要求：
+带 `manifest.json` 的旧包如果 `schemaVersion !== 3`，会走旧的 `checkAtlasManifest`：顶层必须恰好七个键（`schemaVersion` / `kind` / `effect` / `parameters` / `resources` / `passes` / `requirements`）、`schemaVersion=1`、对象键不能含点号或纯数字、`passes[].bindings` 为字符串路径数组、`passes[].resources` 已声明、引用资源在包内且非空（`preview-*` 允许空），并且 `requirements.implementationRules` 必须与旧规则对象一致（规则 **v1** 按 v1 的 13 个字段 / 5 条 instructions / 4 条 checks 精确比对；其余按规则 **v2** 比对，v2 多了 `prettyPrint` / `indentSpaces` / `allowMinification` / `lighting`、7 条 instructions、6 条 checks）。缺少或改动规则会报「预设校验：requirements.implementationRules 缺失或与网站规则不一致，请重新导出。」。
 
-- 最终 HTML 源码中的 `game-config` 必须等价于 `JSON.stringify(config, null, 2)`：多行、开闭标签单独占行、每级两空格缩进；发布压缩时排除该节点，禁止压成单行；
-- 受光材质复用当前场景的环境光与方向光（应用灯光预设后以更新后的场景为准），同步方向、颜色和强度；禁止写死 `keyDirection / keyRadiance / ambientRadiance`，无光照材质不强加灯光；
-- 最终 HTML 只能设一个 `type="application/json"`、`id="game-config"` 的 `<script>` 节点，根对象以预设名（优先 `effect.presetId`，其次 `effect.id`）为键；
-- 保留七个顶层字段、嵌套对象、数组、类型与字段名，禁止用点号拼键或数字键替代数组；
-- 用 `JSON.parse` 读取节点内容，按 `passes` 与 `bindings` 驱动实际渲染，不得用硬编码或副本覆盖；
-- 原样复用随包 Shader 与资源，只做必要的适配；交付时报告配置节点、绑定位置、资源映射与验证结果。
+旧包导入后还原成旧结构再提交，**再次导出统一生成 v3 资产清单**（不再保证旧 `passes` 结构；旧版只识别 `passes` 的程序不要直接用）。旧版 `scene.json` / `material.json` ZIP 与旧版裸 JSON 仍可提交。
 
-前端在下载导出和上传回传时都会用 `checkAtlasManifest` 校验：顶层必须恰好七个键、`parameters` / `effect` / `requirements` / `passes` 中对象键不能含点号或纯数字、`passes[].bindings` 值必须为字符串路径数组、`passes[].resources` 必须已在 `resources` 声明、清单引用的资源必须在包内且非空（`preview-*` 允许空），并且 `requirements.implementationRules` 必须与网站规则一致。导出固定写 v2；导入接受**规则完整的 v1 包**（按 v1 的 13 个字段 / 5 条 instructions / 4 条 checks 精确比对），导入后再导出会自动升级为 v2。缺少规则或规则被改动的旧 manifest 会报「预设校验：requirements.implementationRules 缺失或与网站规则不一致，请重新导出。」；旧版 `scene.json` / `material.json` ZIP 与旧版裸 JSON 仍可提交。
-
-上传入口兼容新版 `manifest.json`、旧版 `scene.json` / `material.json` 与旧版裸 JSON。客户端解包后还原成旧结构（`template` + `parameters` + `albedo`/`roughnessMap` data URL 等）再按普通预设提交，服务端结构不变；独立材质包还原时会把顶层 `parameters` 并回 `integration.parameters`。同一个 ZIP 里出现多份清单会被拒绝；单个 ZIP ≤4 MiB、解压后 ≤4 MiB 且 ≤40 个文件。
+上传入口兼容 `schemaVersion:3` 资产清单、旧版 `manifest.json`（规则 v1/v2）、旧版 `scene.json` / `material.json` ZIP 与旧版裸 JSON / `.preview.json`。客户端解包后统一还原成旧结构（场景 `{title,description,parameters}`；模板材质 `template/templateVersion/variant/parameters` + `albedo`/`roughnessMap` data URL + `expression`；独立演示 `preview` + `integration.parameters`）再按普通预设提交，服务端结构不变。同一个 ZIP 里出现多份清单会被拒绝；单个 ZIP ≤4 MiB、解压后 ≤4 MiB 且 ≤40 个文件。
 
 ## 本地验收
 
