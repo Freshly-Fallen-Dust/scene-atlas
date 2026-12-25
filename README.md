@@ -64,7 +64,7 @@ npx wrangler deploy
 
 - `schemaVersion`：固定为 `3`；
 - `kind`：`scene` 或 `material`；
-- `effect`：`{ id, title, variant? }`——场景固定 `id:"scene-lighting"`；材质为模板名（`builtin-standard` / `outline` / `silhouette` / `ocean` / `toon` / `glow` / `iridescent-metal` / `custom-surface`），仅带变体的模板多一个 `variant`；
+- `effect`：`{ id, title, variant? }`——场景固定 `id:"scene-lighting"`；材质为模板名（`builtin-standard` / `outline` / `silhouette` / `ocean` / `glow` / `iridescent-metal` / `custom-surface`），仅带变体的模板多一个 `variant`；
 - `parameters`：只导出该资产实际用到的字段——场景为 `ambient`（3 项）+ `directional`（4 项）+ `shadows`（`enabled`、`type`，开启时再加 `saturation` 与模式对应字段）；材质为该模板在 `assetValues` 里的字段集合；
 - `resources`：逻辑名 → 包内路径——场景为 `lighting.vert|frag`（+ `depth.vert|frag` 或 `planar.vert|frag`）；材质为 `vertex` / `fragment`（+ `builtin-standard` 的 `albedo` / `roughnessMap`、`ocean` 的 `foam` / `distortion` / `caustics`、`custom-surface` 的 `expression`→`shader/expression.glsl`）；
 - `constraints`：约束说明字符串数组（由 kind + 模板 + 参数生成）——场景 2 条（+ 阴影开启时 1 条），材质按模板 1–2 条，写明目标项目要提供的输入与公式（如 tint = linear(baseColor.rgb/255) × baseColorIntensity、方向公式、sunIntensity = illuminance/18000、局部扩张 0.042 等）。材质与灯光是独立资产，不规定项目执行顺序。
@@ -72,6 +72,8 @@ npx wrangler deploy
 导出侧由 `readAsset` 自检：顶层恰好 6 键且 `schemaVersion=3`；`effect` 恰好 `{id,title}`（有变体才多 `variant`）；场景 `parameters` 三组恰好与模式匹配、材质参数恰好等于模板字段；`resources` 恰好是所需键、文件必须在包内且非空、路径必须是 `shader/<key>.glsl` 或 `textures/`，不能重复；`constraints` 必须与 `logicFor` 生成结果一致。任何不符报「资产字段或资源不匹配：<项>」，下载被拦下。
 
 模板材质的参数现在按模板字段校验（`material-fields.js`）：缺字段、类型不对或越界会返回 400「材质参数缺失或无效：<字段>」；独立材质包与自定义表面的规则不变。
+
+本版移除了 `toon`（卡通）模板：前端模板列表、`assetLogic`、`material-fields.js` 与 `material-package.js` 都不再包含它。提交 `template:"toon"` 会返回 400「无法识别内置材质模板。」；旧 v3 包若带 `effect.id:"toon"` 会在导入校验时报「资产字段或资源不匹配：effect.id」。库里现有条目未使用该模板。
 
 `builtin-standard` 新增多套内置贴图变体（grass / leather / road-surface / snow-surface / blue-stone / corrosion / beige-tile，连同原有 white / dimian / heisedimian / roadfloorturn_roadfloorturn_color）；其中 leather 带粗糙度贴图。支持 `roughnessMap`：导出时写入 `textures/roughness.*`，作为 `resources.roughnessMap` 引用并在标准着色器里启用；上传复传时从包内回填。
 
@@ -87,6 +89,6 @@ npx wrangler deploy
 
 ```bash
 node ../_scene-atlas-verify/cf-node-server.mjs   # 用内存 D1 跑 Worker 逻辑（8792 端口）
-node ../_scene-atlas-verify/acceptance.mjs       # 38 项用例（BASE 指向本地或线上）
+node ../_scene-atlas-verify/acceptance.mjs       # 39 项用例（BASE 指向本地或线上）
 node ../scene-atlas-deploy/live-check.mjs https://<域名>  # 线上 16 项体检
 ```

@@ -11,7 +11,6 @@ export function validateMaterialFields(template, parameters) {
     silhouette:{outlineColor:rgba,outlinePixels:number(0)},
     ocean:{color:rgba,causticColor:rgba,foamScale:vector(2),foamSpeed:vector(2),foamRange:unit,distortion:number(),causticStrength:number(),causticScale:number(),causticSpeed:number(),causticDispersion:number()},
     glow:{baseColor:hex,rimColor:hex,centerColor:hex,rimIntensity:number(0),rimPower:number(0),opacity:unit},
-    toon:{lightDirection:vector(3),thresholds:vector(3,unit),palette:vector(4,hex),hatchAngles:vector(2),waveScale:number(0),waveThreshold:unit,multiplyFactor:unit},
     'iridescent-metal':{metallic:unit,specularSize:number(0,8),specularDivisor:number(.05,16),specularRoughness:unit,reflectionVoronoi:v=>number(.05,20)(v?.scale),reflectionContrast:number(0,10),reflectionBrightness:number(-1,1),reflectionHSV:v=>vector(3)(v)&&unit(v[2])}
   }[template];
   for(const [key,check] of Object.entries(fields)){

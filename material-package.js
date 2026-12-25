@@ -24,7 +24,7 @@ function atlasBuiltIn(input){
   const variant=input.variant??(source!==key?source:undefined);
   if(variant!==undefined&&!(key==='builtin-standard'?standard.includes(variant):key==='outline'&&['outline','black-outline'].includes(variant)))
     throw Error('不支持此材质变体。');
-  if(!['outline','silhouette','ocean','toon','glow','builtin-standard','iridescent-metal'].includes(key))
+  if(!['outline','silhouette','ocean','glow','builtin-standard','iridescent-metal'].includes(key))
     throw Error('无法识别内置材质模板。');
   if(input.templateVersion!==undefined&&input.templateVersion!==1)throw Error('不支持此材质模板版本。');
   const title=typeof input.title==='string'?input.title.trim():'';
