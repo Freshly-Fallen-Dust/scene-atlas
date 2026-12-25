@@ -75,6 +75,8 @@ npx wrangler deploy
 
 本版移除了 `toon`（卡通）模板：前端模板列表、`assetLogic`、`material-fields.js` 与 `material-package.js` 都不再包含它。提交 `template:"toon"` 会返回 400「无法识别内置材质模板。」；旧 v3 包若带 `effect.id:"toon"` 会在导入校验时报「资产字段或资源不匹配：effect.id」。库里现有条目未使用该模板。
 
+材质模板预览（`Ll()` 挂载、Three.js）改为按视口进出管理生命周期：预览离开视口时立刻清理——断开 Resize / IntersectionObserver、停止动画循环、释放材质与 uniform 贴图、`renderer.dispose()` + `forceContextLoss()`、移除 canvas，并清空「换形」与「描边/水流开关」的点击回调；回到视口时重新创建渲染器，并用外部 `running` 状态恢复开关（`g.toggle?.(running)`）。整页卸载时同样执行该清理。修复了预览滚出后 WebGL 上下文/监听泄漏、重建后效果开关被重置的问题。
+
 `builtin-standard` 新增多套内置贴图变体（grass / leather / road-surface / snow-surface / blue-stone / corrosion / beige-tile，连同原有 white / dimian / heisedimian / roadfloorturn_roadfloorturn_color）；其中 leather 带粗糙度贴图。支持 `roughnessMap`：导出时写入 `textures/roughness.*`，作为 `resources.roughnessMap` 引用并在标准着色器里启用；上传复传时从包内回填。
 
 ### 旧版清单（schemaVersion 1，规则 v1 / v2）仅用于导入
